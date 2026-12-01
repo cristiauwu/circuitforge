@@ -1,10 +1,19 @@
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { logoutSession, useAuthStore } from '@/core/authClient'
 
 export function NexoHeader() {
+  const navigate = useNavigate()
+  const authenticated = useAuthStore((s) => s.authenticated)
+
+  const handleLogout = async () => {
+    await logoutSession()
+    navigate('/login', { replace: true })
+  }
+
   return (
     <header className="nx-header">
       <div className="nx-header-inner">
-        <Link className="nx-brand" to="/" aria-label="CircuitForge, inicio">
+        <Link className="nx-brand" to={authenticated ? '/editor' : '/'} aria-label="CircuitForge, inicio">
           CircuitForge
           <svg
             className="nx-brand-mark"
@@ -18,8 +27,8 @@ export function NexoHeader() {
           </svg>
         </Link>
         <nav className="nx-nav" aria-label="Navegación principal">
-          <NavLink className="nx-nav-link" to="/" end>
-            Inicio
+          <NavLink className="nx-nav-link" to="/editor">
+            Laboratorio
           </NavLink>
           <NavLink className="nx-nav-link" to="/biblioteca">
             Biblioteca
@@ -28,9 +37,16 @@ export function NexoHeader() {
             Proyectos
           </NavLink>
         </nav>
-        <Link className="nx-button nx-button-primary nx-header-action" to="/editor">
-          Abrir laboratorio
-        </Link>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+          <Link className="nx-button nx-button-primary nx-header-action" to="/editor">
+            Abrir laboratorio
+          </Link>
+          {authenticated && (
+            <button type="button" className="nx-button nx-button-ghost" onClick={handleLogout}>
+              Cerrar sesión
+            </button>
+          )}
+        </div>
       </div>
     </header>
   )

@@ -1,10 +1,14 @@
-import { lazy, Suspense } from 'react'
-import { createBrowserRouter, Link } from 'react-router-dom'
-import { LandingPage } from '@/routes/landing/LandingPage'
+import { lazy, Suspense, useEffect } from 'react'
+import { createBrowserRouter, Link, useNavigate } from 'react-router-dom'
+import { fetchAuthSession } from '@/core/authClient'
 import { NotFoundPage } from '@/routes/not-found/NotFoundPage'
 import { AppShell } from './AppShell'
+import { AuthGuard } from './AuthGuard'
 
 // Routes and the Three engine are separate progressive imports; neither blocks the shell.
+const LoginPage = lazy(() =>
+  import('@/routes/login/LoginPage').then((m) => ({ default: m.LoginPage })),
+)
 const EditorPage = lazy(() =>
   import('@/routes/editor/EditorPage').then((m) => ({ default: m.EditorPage })),
 )
@@ -23,6 +27,28 @@ function RouteFallback() {
     <div className="nx-route-loading" role="status" aria-busy="true">
       Abriendo el espacio…
     </div>
+  )
+}
+
+function RootLoginEntry() {
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    let cancelled = false
+    void fetchAuthSession().then((ok) => {
+      if (!cancelled && ok) {
+        navigate('/editor', { replace: true })
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [navigate])
+
+  return (
+    <Suspense fallback={<RouteFallback />}>
+      <LoginPage initialMode="login" />
+    </Suspense>
   )
 }
 
@@ -58,32 +84,96 @@ export const router = createBrowserRouter([
       </div>
     ),
     children: [
-      { index: true, element: <LandingPage />, errorElement: <RouteError /> },
+      { index: true, element: <RootLoginEntry />, errorElement: <RouteError /> },
+      {
+        path: 'login',
+        errorElement: <RouteError />,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <LoginPage initialMode="login" />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'registro',
+        errorElement: <RouteError />,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <LoginPage initialMode="register" />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'register',
+        errorElement: <RouteError />,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <LoginPage initialMode="register" />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'recuperar',
+        errorElement: <RouteError />,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <LoginPage initialMode="login" openRecoverOnMount />
+          </Suspense>
+        ),
+      },
       {
         path: 'editor',
         errorElement: <RouteError />,
         element: (
-          <Suspense fallback={<RouteFallback />}>
-            <EditorPage />
-          </Suspense>
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <EditorPage />
+            </Suspense>
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'laboratorio',
+        errorElement: <RouteError />,
+        element: (
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <EditorPage />
+            </Suspense>
+          </AuthGuard>
         ),
       },
       {
         path: 'biblioteca',
         errorElement: <RouteError />,
         element: (
-          <Suspense fallback={<RouteFallback />}>
-            <LibraryPage />
-          </Suspense>
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <LibraryPage />
+            </Suspense>
+          </AuthGuard>
         ),
       },
       {
         path: 'proyectos',
         errorElement: <RouteError />,
         element: (
-          <Suspense fallback={<RouteFallback />}>
-            <ProjectsPage />
-          </Suspense>
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <ProjectsPage />
+            </Suspense>
+          </AuthGuard>
+        ),
+      },
+      {
+        path: 'proyectos/:id',
+        errorElement: <RouteError />,
+        element: (
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <ProjectsPage />
+            </Suspense>
+          </AuthGuard>
         ),
       },
       {

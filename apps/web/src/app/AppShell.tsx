@@ -6,7 +6,8 @@ export function AppShell() {
   const { pathname } = useLocation()
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
-  const isEditor = /^\/editor\/*$/i.test(pathname)
+  const isEditor = /^\/(editor|laboratorio)\/*$/i.test(pathname)
+  const isAuthScreen = /^(\/|\/(login|registro|register|recuperar)\/*)$/i.test(pathname)
 
   useEffect(() => {
     if (previousPath.current !== pathname) {
@@ -24,7 +25,7 @@ export function AppShell() {
       <a className="nx-skip" href="#main-content">
         Saltar al contenido
       </a>
-      {!isEditor && <NexoHeader />}
+      {!isEditor && !isAuthScreen && <NexoHeader />}
       <main
         id="main-content"
         ref={mainRef}
