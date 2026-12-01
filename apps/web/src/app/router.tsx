@@ -122,6 +122,15 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'recuperar-contrasena',
+        errorElement: <RouteError />,
+        element: (
+          <Suspense fallback={<RouteFallback />}>
+            <LoginPage initialMode="login" openRecoverOnMount />
+          </Suspense>
+        ),
+      },
+      {
         path: 'editor',
         errorElement: <RouteError />,
         element: (

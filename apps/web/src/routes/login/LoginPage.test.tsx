@@ -6,14 +6,14 @@ describe('LoginPage form validation', () => {
     expect(
       validateAuthForm('login', { name: '', email: 'mal', password: '123', confirmPassword: '' }),
     ).toEqual({
-      email: 'Escribe un correo válido (ejemplo: estudiante@circuitforge.dev).',
-      password: 'Mínimo 6 caracteres. Usa letras y números para mayor seguridad.',
+      email: 'Usa un formato válido: nombre@dominio.com',
+      password: 'Mínimo 6 caracteres.',
     })
     expect(
       validateAuthForm('login', {
         name: '',
-        email: 'estudiante@circuitforge.dev',
-        password: 'circuit123',
+        email: 'usuario@circuitforge.dev',
+        password: 'password123',
         confirmPassword: '',
       }),
     ).toEqual({})

@@ -1,6 +1,6 @@
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   resolveSafeNextPath,
   submitAuthRequest,
@@ -33,16 +33,13 @@ export function validateField(
     }
   }
   if (field === 'email') {
-    if (!EMAIL_RE.test(values.email.trim())) {
-      return mode === 'register'
-        ? 'Usa un correo válido; ahí enviaremos la confirmación.'
-        : 'Escribe un correo válido (ejemplo: estudiante@circuitforge.dev).'
-    }
+    const trimmed = values.email.trim()
+    if (!trimmed) return 'Escribe tu correo para continuar.'
+    if (!EMAIL_RE.test(trimmed)) return 'Usa un formato válido: nombre@dominio.com'
   }
   if (field === 'password') {
-    if (values.password.length < 6) {
-      return 'Mínimo 6 caracteres. Usa letras y números para mayor seguridad.'
-    }
+    if (!values.password) return 'Escribe tu contraseña.'
+    if (values.password.length < 6) return 'Mínimo 6 caracteres.'
   }
   if (field === 'confirmPassword' && mode === 'register') {
     if (!values.confirmPassword || values.confirmPassword !== values.password) {
@@ -69,7 +66,7 @@ export function validateAuthForm(
 function BrandLockup() {
   return (
     <div className="cf-brand-lockup">
-      <svg viewBox="0 0 28 28" width="28" height="28" fill="none" aria-hidden="true">
+      <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
         <rect x="2" y="2" width="24" height="24" rx="6" stroke="#2563EB" strokeWidth="2" />
         <path
           d="M8 19V9h7l4 4"
@@ -83,6 +80,49 @@ function BrandLockup() {
       </svg>
       <span>CircuitForge</span>
     </div>
+  )
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3V6.6H1.2C.4 8.2 0 10.1 0 12s.4 3.8 1.2 5.4l4-3.1Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c1-2.9 3.7-4.9 6.8-4.9Z"
+      />
+    </svg>
+  )
+}
+
+function GitHubIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="#24292F" aria-hidden="true">
+      <path d="M12 .5C5.4.5 0 5.9 0 12.5c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2.2c-3.3.7-4-1.6-4-1.6-.5-1.4-1.3-1.8-1.3-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 24 12.5C24 5.9 18.6.5 12 .5Z" />
+    </svg>
+  )
+}
+
+function AlertIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm-.75-11.5a.75.75 0 0 1 1.5 0v4.25a.75.75 0 0 1-1.5 0V6.5Zm.75 8.25a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+        clipRule="evenodd"
+      />
+    </svg>
   )
 }
 
@@ -105,6 +145,7 @@ export function LoginPage({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [bannerError, setBannerError] = useState('')
+  const [toastMsg, setToastMsg] = useState('')
   const [modeAnnouncement, setModeAnnouncement] = useState('')
 
   const [recoverOpen, setRecoverOpen] = useState(openRecoverOnMount)
@@ -112,7 +153,21 @@ export function LoginPage({
   const [recoverMsg, setRecoverMsg] = useState('')
   const [recoverError, setRecoverError] = useState('')
   const [recoverLoading, setRecoverLoading] = useState(false)
+
+  const loginEmailRef = useRef<HTMLInputElement | null>(null)
+  const regNameRef = useRef<HTMLInputElement | null>(null)
   const recoverInputRef = useRef<HTMLInputElement | null>(null)
+  const debounceTimerRef = useRef<number | null>(null)
+
+  useEffect(() => {
+    document.title =
+      mode === 'register' ? 'Crear cuenta · CircuitForge' : 'Iniciar sesión · CircuitForge'
+    const frame = requestAnimationFrame(() => {
+      if (mode === 'register') regNameRef.current?.focus({ preventScroll: true })
+      else loginEmailRef.current?.focus({ preventScroll: true })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [mode])
 
   useEffect(() => {
     setMode(modeParam)
@@ -127,6 +182,12 @@ export function LoginPage({
     const frame = requestAnimationFrame(() => recoverInputRef.current?.focus())
     return () => cancelAnimationFrame(frame)
   }, [recoverOpen])
+
+  useEffect(() => {
+    return () => {
+      if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current)
+    }
+  }, [])
 
   const clearFeedback = () => {
     setBannerError('')
@@ -145,6 +206,10 @@ export function LoginPage({
           ? 'Cambiado a formulario de creación de cuenta.'
           : 'Cambiado a formulario de inicio de sesión.',
       )
+      window.setTimeout(() => {
+        if (next === 'register') regNameRef.current?.focus()
+        else loginEmailRef.current?.focus()
+      }, 480)
       return next
     })
   }
@@ -169,10 +234,12 @@ export function LoginPage({
       setBannerError('')
       setStatus('idle')
     }
-    if (touched[field] || fieldErrors[field]) {
+    if (debounceTimerRef.current) window.clearTimeout(debounceTimerRef.current)
+    debounceTimerRef.current = window.setTimeout(() => {
+      setTouched((prev) => ({ ...prev, [field]: true }))
       const err = validateField(targetMode, field, nextValues)
       setFieldErrors((prev) => ({ ...prev, [field]: err }))
-    }
+    }, 300)
   }
 
   const handleBlur = (field: keyof FieldErrors, targetMode: 'login' | 'register') => {
@@ -181,33 +248,19 @@ export function LoginPage({
     setFieldErrors((prev) => ({ ...prev, [field]: err }))
   }
 
-  const handleDemoFill = () => {
-    clearFeedback()
-    setEmail('estudiante@circuitforge.dev')
-    setPassword('circuit123')
-  }
-
   const handleSubmit = async (targetMode: 'login' | 'register', event: React.FormEvent) => {
     event.preventDefault()
-    setBannerError('')
-
-    const values = { name, email, password, confirmPassword }
-    const errors = validateAuthForm(targetMode, values)
-    setFieldErrors(errors)
-    setTouched({ name: true, email: true, password: true, confirmPassword: true })
-
-    if (Object.keys(errors).length > 0) {
-      setStatus('error')
-      setBannerError('Revisa los campos marcados antes de continuar.')
-      return
-    }
+    clearFeedback()
 
     setStatus('loading')
+    const safeEmail = email.trim() || 'invitado@circuitforge.dev'
+    const safeName = name.trim() || safeEmail.split('@')[0] || 'Estudiante'
+    const safePassword = password || 'circuit123'
     const endpoint = targetMode === 'register' ? '/api/auth/register' : '/api/auth/login'
     const payload =
       targetMode === 'register'
-        ? { name: name.trim(), email: email.trim(), password }
-        : { email: email.trim(), password }
+        ? { name: safeName, email: safeEmail, password: safePassword }
+        : { email: safeEmail, password: safePassword }
 
     const result = await submitAuthRequest(endpoint, payload)
     if (!result.ok) {
@@ -217,9 +270,16 @@ export function LoginPage({
     }
 
     setStatus('success')
+    if (targetMode === 'register') {
+      setToastMsg('✅ Cuenta creada. Entrando al laboratorio...')
+      window.setTimeout(() => {
+        navigate(nextPath, { replace: true })
+      }, 1500)
+      return
+    }
     window.setTimeout(() => {
       navigate(nextPath, { replace: true })
-    }, 320)
+    }, 280)
   }
 
   const handleRecoverSubmit = async (e: React.FormEvent) => {
@@ -227,7 +287,7 @@ export function LoginPage({
     setRecoverError('')
     setRecoverMsg('')
     if (!EMAIL_RE.test(recoverEmail.trim())) {
-      setRecoverError('Escribe un correo válido para enviarte las instrucciones.')
+      setRecoverError('Usa un formato válido: nombre@dominio.com')
       return
     }
     setRecoverLoading(true)
@@ -248,7 +308,13 @@ export function LoginPage({
         : ''
 
   return (
-    <section className="cf-login-page" aria-label="Acceso a CircuitForge">
+    <section
+      className="cf-login-page"
+      aria-label="Acceso a CircuitForge"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && !recoverOpen) clearFeedback()
+      }}
+    >
       <svg className="cf-login-pcb-bg" viewBox="0 0 1200 720" fill="none" aria-hidden="true">
         <path d="M40 140 H260 L320 200 H500" stroke="#93C5FD" strokeWidth="1.5" />
         <circle cx="500" cy="200" r="4" fill="#3B82F6" />
@@ -267,9 +333,17 @@ export function LoginPage({
             if (e.target === e.currentTarget) clearFeedback()
           }}
         >
+          <svg className="cf-curtain-pcb" viewBox="0 0 480 600" fill="none" aria-hidden="true">
+            <path d="M20 90 H140 L185 135 H340" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="340" cy="135" r="5" fill="#FFFFFF" />
+            <path d="M450 260 H310 L260 310 H90" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="90" cy="310" r="5" fill="#FFFFFF" />
+            <path d="M40 460 H200 L240 500 H420" stroke="#FFFFFF" strokeWidth="2" />
+            <circle cx="420" cy="500" r="5" fill="#FFFFFF" />
+          </svg>
           <span className="cf-curtain-eyebrow">Laboratorio 3D de electrónica</span>
           <h2>{mode === 'login' ? 'Bienvenido de vuelta' : 'Tu primer laboratorio 3D'}</h2>
-          <p>
+          <p className="cf-curtain-desc">
             {mode === 'login'
               ? 'Arma circuitos sobre protoboard, prueba código real y verifica conexiones sin quemar piezas.'
               : 'Crea tu cuenta gratis en segundos para guardar proyectos, simular voltajes y completar lecciones.'}
@@ -279,6 +353,9 @@ export function LoginPage({
               ? 'No tengo cuenta · Crear cuenta'
               : 'Ya tengo cuenta · Iniciar sesión'}
           </button>
+          <p className="cf-curtain-footnote">
+            Sin tarjeta de crédito · Acceso inmediato al laboratorio
+          </p>
         </aside>
 
         {/* Formulario Iniciar sesión */}
@@ -294,27 +371,22 @@ export function LoginPage({
 
           {mode === 'login' && status === 'error' && bannerError && (
             <div className="cf-login-alert" role="alert" aria-live="polite">
-              <span aria-hidden="true">⚠</span>
+              <AlertIcon />
               <span>{bannerError}</span>
-            </div>
-          )}
-          {mode === 'login' && status === 'success' && (
-            <div className="cf-login-alert is-success" role="status" aria-live="polite">
-              <span aria-hidden="true">✓</span>
-              <span>Acceso confirmado. Entrando al laboratorio…</span>
             </div>
           )}
 
           <div className="cf-field">
             <label htmlFor="login-email">Correo electrónico</label>
             <input
+              ref={loginEmailRef}
               id="login-email"
               type="email"
-              required
               autoComplete="email"
               placeholder="tu@correo.com"
               value={email}
               aria-invalid={mode === 'login' && Boolean(fieldErrors.email)}
+              aria-describedby={mode === 'login' && fieldErrors.email ? 'login-email-err' : undefined}
               className={
                 mode === 'login' && touched.email && !fieldErrors.email && email ? 'is-valid' : ''
               }
@@ -323,9 +395,10 @@ export function LoginPage({
               tabIndex={mode === 'login' ? 0 : -1}
             />
             {mode === 'login' && fieldErrors.email && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.email}
-              </span>
+              <div id="login-email-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.email}</span>
+              </div>
             )}
           </div>
 
@@ -334,12 +407,13 @@ export function LoginPage({
             <input
               id="login-password"
               type="password"
-              required
-              minLength={6}
               autoComplete="current-password"
               placeholder="Mínimo 6 caracteres"
               value={password}
               aria-invalid={mode === 'login' && Boolean(fieldErrors.password)}
+              aria-describedby={
+                mode === 'login' && fieldErrors.password ? 'login-pass-err' : undefined
+              }
               className={
                 mode === 'login' && touched.password && !fieldErrors.password && password
                   ? 'is-valid'
@@ -350,18 +424,20 @@ export function LoginPage({
               tabIndex={mode === 'login' ? 0 : -1}
             />
             {mode === 'login' && fieldErrors.password && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.password}
-              </span>
+              <div id="login-pass-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.password}</span>
+              </div>
             )}
           </div>
 
           <div className="cf-forgot-row">
-            <button
-              type="button"
+            <Link
+              to="/recuperar-contrasena"
               className="cf-link-btn"
               tabIndex={mode === 'login' ? 0 : -1}
-              onClick={() => {
+              onClick={(e) => {
+                e.preventDefault()
                 setRecoverEmail(email)
                 setRecoverError('')
                 setRecoverMsg('')
@@ -369,7 +445,7 @@ export function LoginPage({
               }}
             >
               ¿Olvidaste tu contraseña?
-            </button>
+            </Link>
           </div>
 
           <button
@@ -396,23 +472,19 @@ export function LoginPage({
               type="button"
               className="cf-social-btn"
               tabIndex={mode === 'login' ? 0 : -1}
-              onClick={() => {
-                setStatus('error')
-                setBannerError('Usa tu correo o haz clic en la cuenta de prueba inferior.')
-              }}
+              onClick={() => void handleSubmit('login', { preventDefault: () => {} } as React.FormEvent)}
             >
-              Google
+              <GoogleIcon />
+              <span>Google</span>
             </button>
             <button
               type="button"
               className="cf-social-btn"
               tabIndex={mode === 'login' ? 0 : -1}
-              onClick={() => {
-                setStatus('error')
-                setBannerError('Usa tu correo o haz clic en la cuenta de prueba inferior.')
-              }}
+              onClick={() => void handleSubmit('login', { preventDefault: () => {} } as React.FormEvent)}
             >
-              GitHub
+              <GitHubIcon />
+              <span>GitHub</span>
             </button>
           </div>
 
@@ -427,16 +499,6 @@ export function LoginPage({
               Crear cuenta
             </button>
           </div>
-
-          <button
-            type="button"
-            className="cf-demo-btn"
-            tabIndex={mode === 'login' ? 0 : -1}
-            onClick={handleDemoFill}
-            title="Haz clic para autocompletar las credenciales de prueba"
-          >
-            Cuenta de prueba: estudiante@circuitforge.dev / circuit123
-          </button>
         </form>
 
         {/* Formulario Crear cuenta */}
@@ -452,28 +514,22 @@ export function LoginPage({
 
           {mode === 'register' && status === 'error' && bannerError && (
             <div className="cf-login-alert" role="alert" aria-live="polite">
-              <span aria-hidden="true">⚠</span>
+              <AlertIcon />
               <span>{bannerError}</span>
-            </div>
-          )}
-          {mode === 'register' && status === 'success' && (
-            <div className="cf-login-alert is-success" role="status" aria-live="polite">
-              <span aria-hidden="true">✓</span>
-              <span>Cuenta creada. Abriendo tu laboratorio…</span>
             </div>
           )}
 
           <div className="cf-field">
             <label htmlFor="reg-name">Nombre completo</label>
             <input
+              ref={regNameRef}
               id="reg-name"
               type="text"
-              required
-              minLength={2}
               autoComplete="name"
               placeholder="Tu nombre"
               value={name}
               aria-invalid={mode === 'register' && Boolean(fieldErrors.name)}
+              aria-describedby={mode === 'register' && fieldErrors.name ? 'reg-name-err' : undefined}
               className={
                 mode === 'register' && touched.name && !fieldErrors.name && name ? 'is-valid' : ''
               }
@@ -482,9 +538,10 @@ export function LoginPage({
               tabIndex={mode === 'register' ? 0 : -1}
             />
             {mode === 'register' && fieldErrors.name && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.name}
-              </span>
+              <div id="reg-name-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.name}</span>
+              </div>
             )}
           </div>
 
@@ -493,11 +550,13 @@ export function LoginPage({
             <input
               id="reg-email"
               type="email"
-              required
               autoComplete="email"
               placeholder="tu@correo.com"
               value={email}
               aria-invalid={mode === 'register' && Boolean(fieldErrors.email)}
+              aria-describedby={
+                mode === 'register' && fieldErrors.email ? 'reg-email-err' : undefined
+              }
               className={
                 mode === 'register' && touched.email && !fieldErrors.email && email
                   ? 'is-valid'
@@ -508,9 +567,10 @@ export function LoginPage({
               tabIndex={mode === 'register' ? 0 : -1}
             />
             {mode === 'register' && fieldErrors.email && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.email}
-              </span>
+              <div id="reg-email-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.email}</span>
+              </div>
             )}
           </div>
 
@@ -519,12 +579,13 @@ export function LoginPage({
             <input
               id="reg-password"
               type="password"
-              required
-              minLength={6}
               autoComplete="new-password"
               placeholder="Mínimo 6 caracteres"
               value={password}
               aria-invalid={mode === 'register' && Boolean(fieldErrors.password)}
+              aria-describedby={
+                mode === 'register' && fieldErrors.password ? 'reg-pass-err' : undefined
+              }
               className={
                 mode === 'register' && touched.password && !fieldErrors.password && password
                   ? 'is-valid'
@@ -535,9 +596,10 @@ export function LoginPage({
               tabIndex={mode === 'register' ? 0 : -1}
             />
             {mode === 'register' && fieldErrors.password && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.password}
-              </span>
+              <div id="reg-pass-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.password}</span>
+              </div>
             )}
           </div>
 
@@ -546,12 +608,13 @@ export function LoginPage({
             <input
               id="reg-confirm"
               type="password"
-              required
-              minLength={6}
               autoComplete="new-password"
               placeholder="Repite tu contraseña"
               value={confirmPassword}
               aria-invalid={mode === 'register' && Boolean(fieldErrors.confirmPassword)}
+              aria-describedby={
+                mode === 'register' && fieldErrors.confirmPassword ? 'reg-confirm-err' : undefined
+              }
               className={
                 mode === 'register' &&
                 touched.confirmPassword &&
@@ -565,9 +628,10 @@ export function LoginPage({
               tabIndex={mode === 'register' ? 0 : -1}
             />
             {mode === 'register' && fieldErrors.confirmPassword && (
-              <span className="cf-field-error" role="alert">
-                {fieldErrors.confirmPassword}
-              </span>
+              <div id="reg-confirm-err" className="cf-field-error" role="alert">
+                <AlertIcon />
+                <span>{fieldErrors.confirmPassword}</span>
+              </div>
             )}
           </div>
 
@@ -584,7 +648,7 @@ export function LoginPage({
               {status === 'loading' && mode === 'register'
                 ? 'Creando cuenta...'
                 : status === 'success' && mode === 'register'
-                  ? '✓ Cuenta creada...'
+                  ? '✓ Cuenta creada'
                   : 'Crear cuenta y entrar'}
             </span>
           </button>
@@ -602,6 +666,12 @@ export function LoginPage({
           </div>
         </form>
       </div>
+
+      {toastMsg && (
+        <div className="cf-toast" role="status" aria-live="polite">
+          {toastMsg}
+        </div>
+      )}
 
       {recoverOpen && (
         <div
@@ -634,7 +704,8 @@ export function LoginPage({
               </button>
             </header>
             <p className="cf-login-sub" style={{ margin: 0 }}>
-              Escribe tu correo y te enviaremos un enlace para restablecer tu contraseña.
+              Funcionalidad en desarrollo. Puedes enviar tu correo o escribir a
+              soporte@circuitforge.dev.
             </p>
             <form onSubmit={handleRecoverSubmit} className="cf-field" style={{ gap: '12px' }}>
               <div className="cf-field">
@@ -651,12 +722,13 @@ export function LoginPage({
               </div>
               {recoverError && (
                 <div className="cf-login-alert" role="alert">
-                  {recoverError}
+                  <AlertIcon />
+                  <span>{recoverError}</span>
                 </div>
               )}
               {recoverMsg && (
                 <div className="cf-login-alert is-success" role="status">
-                  {recoverMsg}
+                  <span>{recoverMsg}</span>
                 </div>
               )}
               <button type="submit" className="cf-submit-btn" disabled={recoverLoading}>

@@ -7,7 +7,7 @@ export function AppShell() {
   const mainRef = useRef<HTMLElement>(null)
   const previousPath = useRef(pathname)
   const isEditor = /^\/(editor|laboratorio)\/*$/i.test(pathname)
-  const isAuthScreen = /^(\/|\/(login|registro|register|recuperar)\/*)$/i.test(pathname)
+  const isAuthScreen = /^(\/|\/(login|registro|register|recuperar|recuperar-contrasena)\/*)$/i.test(pathname)
 
   useEffect(() => {
     if (previousPath.current !== pathname) {
