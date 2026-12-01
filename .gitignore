@@ -20,7 +20,6 @@ build/
 .review/
 .planning/
 .superpowers/
-skills/
 skills-main/
 *.log
 npm-debug.log*
