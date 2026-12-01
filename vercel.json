@@ -4,10 +4,9 @@
   "buildCommand": "pnpm run build && node -e \"import('node:fs').then(fs => { if (!fs.existsSync('dist') && fs.existsSync('apps/web/dist')) fs.cpSync('apps/web/dist', 'dist', { recursive: true }); })\"",
   "outputDirectory": "dist",
   "installCommand": "pnpm install --frozen-lockfile",
-  "cleanUrls": true,
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ]

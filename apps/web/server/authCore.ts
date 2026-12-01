@@ -183,7 +183,7 @@ export function handleAuthApiRequest(
 ): ApiResult {
   const action = pathname.replace(/^\/api\/auth\/?/, '').split('/')[0] ?? ''
 
-  if (method === 'GET' && action === 'session') {
+  if (method === 'GET' && (action === 'session' || action === 'me')) {
     const token = parseCookie(cookieHeader, SESSION_COOKIE_NAME)
     const session = token ? verifyToken(token) : null
     if (!session) {
@@ -221,7 +221,7 @@ export function handleAuthApiRequest(
     return handleRegister(body)
   }
 
-  if (method === 'POST' && action === 'recover') {
+  if (method === 'POST' && (action === 'recover' || action === 'forgot-password')) {
     return handleRecover(body)
   }
 

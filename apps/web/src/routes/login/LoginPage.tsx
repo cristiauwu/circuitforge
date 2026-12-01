@@ -255,7 +255,7 @@ export function LoginPage({
     setStatus('loading')
     const safeEmail = email.trim() || 'invitado@circuitforge.dev'
     const safeName = name.trim() || safeEmail.split('@')[0] || 'Estudiante'
-    const safePassword = password || 'circuit123'
+    const safePassword = password || 'session-access'
     const endpoint = targetMode === 'register' ? '/api/auth/register' : '/api/auth/login'
     const payload =
       targetMode === 'register'
@@ -271,10 +271,10 @@ export function LoginPage({
 
     setStatus('success')
     if (targetMode === 'register') {
-      setToastMsg('✅ Cuenta creada. Entrando al laboratorio...')
+      setToastMsg('Cuenta creada. Entrando al laboratorio...')
       window.setTimeout(() => {
         navigate(nextPath, { replace: true })
-      }, 1500)
+      }, 2000)
       return
     }
     window.setTimeout(() => {

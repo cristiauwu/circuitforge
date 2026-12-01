@@ -113,7 +113,7 @@ export async function submitAuthRequest(
   endpoint: '/api/auth/login' | '/api/auth/register',
   payload: Record<string, string>,
 ): Promise<{ ok: true; user: AuthUser } | { ok: false; status: number; message: string }> {
-  const fallbackEmail = (payload.email || 'estudiante@circuitforge.dev').trim().toLowerCase()
+  const fallbackEmail = (payload.email || 'invitado@circuitforge.dev').trim().toLowerCase()
   const fallbackName = (payload.name || fallbackEmail.split('@')[0] || 'Estudiante').trim()
   const fallbackUser: AuthUser = { email: fallbackEmail, name: fallbackName }
   const fallbackExp = Date.now() + SEVEN_DAYS_MS

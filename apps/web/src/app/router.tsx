@@ -1,6 +1,5 @@
-import { lazy, Suspense, useEffect } from 'react'
-import { createBrowserRouter, Link, useNavigate } from 'react-router-dom'
-import { fetchAuthSession } from '@/core/authClient'
+import { lazy, Suspense } from 'react'
+import { createBrowserRouter, Link } from 'react-router-dom'
 import { NotFoundPage } from '@/routes/not-found/NotFoundPage'
 import { AppShell } from './AppShell'
 import { AuthGuard } from './AuthGuard'
@@ -31,20 +30,6 @@ function RouteFallback() {
 }
 
 function RootLoginEntry() {
-  const navigate = useNavigate()
-
-  useEffect(() => {
-    let cancelled = false
-    void fetchAuthSession().then((ok) => {
-      if (!cancelled && ok) {
-        navigate('/editor', { replace: true })
-      }
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [navigate])
-
   return (
     <Suspense fallback={<RouteFallback />}>
       <LoginPage initialMode="login" />
