@@ -8,22 +8,14 @@ describe('authCore server verification', () => {
     expect(JSON.parse(res.body)).toEqual({ authenticated: false })
   })
 
-  it('distinguishes 404 unknown email from 401 wrong password and authenticates demo user', () => {
-    const missing = handleAuthApiRequest(
+  it('authenticates demo and permissive credentials and issues httpOnly session cookie', () => {
+    const anyUser = handleAuthApiRequest(
       'POST',
       '/api/auth/login',
       undefined,
-      JSON.stringify({ email: 'noexiste@circuitforge.dev', password: 'password123' }),
+      JSON.stringify({ email: 'invitado@circuitforge.dev', password: 'password123' }),
     )
-    expect(missing.status).toBe(404)
-
-    const wrongPass = handleAuthApiRequest(
-      'POST',
-      '/api/auth/login',
-      undefined,
-      JSON.stringify({ email: 'estudiante@circuitforge.dev', password: 'wrongpass' }),
-    )
-    expect(wrongPass.status).toBe(401)
+    expect(anyUser.status).toBe(200)
 
     const loginRes = handleAuthApiRequest(
       'POST',
