@@ -1,10 +1,11 @@
 .cf-library-desktop {
   max-width: 1480px;
+  padding-top: 84px;
 }
 
 .cf-library-master {
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   gap: 24px;
   align-items: start;
   margin-top: 18px;
@@ -54,4 +55,13 @@
   position: sticky;
   top: 84px;
   padding: 22px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cf-library-sticky .nx-library-preview {
+  width: 112px;
+  height: 112px;
+  flex-shrink: 0;
+  border-radius: 16px;
 }

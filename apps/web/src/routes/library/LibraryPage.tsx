@@ -12,6 +12,7 @@ import { ComponentPreview } from '@/features/nexo/ComponentPreview'
 import { isEditableType } from '@/features/nexo/capabilities'
 import { findProjectPosition } from '@/features/nexo/editorProjection'
 import { useNexoSession } from '@/features/nexo/session'
+import { formatPinLabel } from '@/features/nexo/spanishLabels'
 import { useEditorStore } from '@/lib/editor/useEditorStore'
 import { CATEGORIES, CATEGORY_LABELS, searchCatalog } from '@/lib/fixtures/components'
 import { SoftButton, SoftSurface } from '@/ui/soft/SoftPrimitives'
@@ -161,7 +162,7 @@ export function LibraryPage() {
                       <div className="nx-catalog-copy">
                         <strong>{component.name}</strong>
                         <p className="nx-catalog-meta">
-                          {CATEGORY_LABELS[component.category]} · <code>{component.typeId}</code>
+                          {CATEGORY_LABELS[component.category]} · {component.pins.length} pines
                         </p>
                       </div>
                     </button>
@@ -183,13 +184,13 @@ export function LibraryPage() {
                   size="detail"
                   className="nx-library-preview"
                 />
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <span className="nx-badge">
                     {activeSupported ? 'Disponible en montaje' : 'Solo consulta'}
                   </span>
                   <h2 style={{ margin: '6px 0 4px' }}>{activeItem.name}</h2>
                   <p className="nx-catalog-meta">
-                    {CATEGORY_LABELS[activeItem.category]} · <code>{activeItem.typeId}</code>
+                    {CATEGORY_LABELS[activeItem.category]}
                     {activeDef ? ` · Ref ${activeDef.referencePrefix}` : ''}
                   </p>
                 </div>
@@ -215,7 +216,7 @@ export function LibraryPage() {
               <p className="nx-catalog-pins" style={{ marginTop: '12px' }}>
                 {activeItem.typeId === BREADBOARD_TYPE_ID
                   ? `${BREADBOARD_CONTACTS.length} puntos de inserción · ${BREADBOARD_GROUPS.length} buses`
-                  : `Pines (${activeItem.pins.length}): ${activeItem.pins.map((pin) => pin.id).join(', ')}`}
+                  : `Pines (${activeItem.pins.length}): ${activeItem.pins.map((pin) => formatPinLabel(pin.id)).join(', ')}`}
               </p>
 
               <div className="nx-page-actions" style={{ marginTop: '14px' }}>
