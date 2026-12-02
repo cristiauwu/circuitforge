@@ -29,8 +29,8 @@
 }
 
 .cf-settings-item:hover {
-  background: rgba(37, 99, 235, 0.08);
-  color: #1d4ed8;
+  background: rgba(189, 216, 233, 0.55);
+  color: #001d39;
 }
 
 .cf-settings-item.is-danger:hover {
@@ -106,7 +106,7 @@
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  background: #2563eb;
+  background: #0a4174;
   color: #ffffff;
   font-weight: 700;
   display: flex;

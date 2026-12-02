@@ -13,34 +13,36 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
-  /* ── Superficies (Precision Engineering Workbench) ─────────────────────── */
-  --cf-bg: #eef1f5;
-  --cf-bg-raised: #e6eaf0;
-  --cf-surface: #ffffff;
-  --cf-surface-alt: #f4f6fa;
+  /* ── Superficies Soft UI (Paleta Oceánica CircuitForge) ───────────────── */
+  --cf-bg: #eef4f8;
+  --cf-bg-raised: #e4eef5;
+  --cf-surface: #f7fafc;
+  --cf-surface-alt: #edf4f9;
   --cf-surface-raised: #ffffff;
   --cf-paper: #ffffff;
-  --cf-pearl: #eef1f5;
+  --cf-pearl: #eef4f8;
 
   /* Líneas sutiles de la retícula del lienzo */
-  --cf-grid: #dfe5ee;
-  --cf-grid-strong: #c5cedb;
+  --cf-grid: #d4e3ee;
+  --cf-grid-strong: #bdd8e9;
 
-  /* ── Tipografía (Slate High-Contrast Ink) ──────────────────────────────── */
-  --cf-text: #1e293b;
-  --cf-text-strong: #0b1220;
-  --cf-text-secondary: #475569;
-  --cf-text-muted: #64748b;
+  /* ── Tipografía (Oceanic High-Contrast Ink) ────────────────────────────── */
+  --cf-text: #0a4174;
+  --cf-text-strong: #001d39;
+  --cf-text-secondary: #49769f;
+  --cf-text-muted: #49769f;
 
-  /* ── Acentos (Cobalt Engineering & Copper Hardware) ───────────────────── */
-  --cf-accent: #1a56db;
-  --cf-accent-hover: #1444b5;
+  /* ── Acentos (Deep Navy & Ocean Teal) ──────────────────────────────────── */
+  --cf-accent: #0a4174;
+  --cf-accent-hover: #001d39;
   --cf-on-accent: #ffffff;
-  --cf-accent-subtle: #eff4ff;
-  --cf-accent-warm: #d97706;
+  --cf-accent-subtle: #bdd8e9;
+  --cf-accent-ocean: #4e8ea2;
+  --cf-accent-sky: #7bbde8;
+  --cf-accent-warm: #4e8ea2;
 
   /* ── Indicadores y Señal ─────────────────────────────────────────────── */
-  --cf-signal: #0ea5e9;
+  --cf-signal: #4e8ea2;
   --cf-success: #10b981;
   --cf-warning: #f59e0b;
   --cf-error: #ef4444;
@@ -65,23 +67,23 @@
   --cf-glass-blur: 24px;
   --cf-glass-blur-nav: 24px;
   --cf-glass-sat: 180%;
-  --cf-hairline: rgba(15, 23, 42, 0.09);
-  --cf-hairline-strong: rgba(15, 23, 42, 0.16);
-  --cf-fill: rgba(255, 255, 255, 0.90);
+  --cf-hairline: rgba(0, 29, 57, 0.09);
+  --cf-hairline-strong: rgba(10, 65, 116, 0.18);
+  --cf-fill: rgba(247, 250, 252, 0.92);
   --cf-fill-deep: rgba(255, 255, 255, 0.96);
-  --cf-scrim: rgba(15, 23, 42, 0.35);
-  --cf-fill-dim: rgba(241, 245, 249, 0.7);
+  --cf-scrim: rgba(0, 29, 57, 0.35);
+  --cf-fill-dim: rgba(189, 216, 233, 0.45);
   --cf-fill-strong: #ffffff;
   --cf-border-hairline: 1px solid var(--cf-hairline);
   --cf-border-panel: 1px solid var(--cf-hairline);
-  --cf-border-focus: 2px solid var(--cf-accent);
+  --cf-border-focus: 2px solid var(--cf-accent-sky, #7bbde8);
 
-  /* ── Sombras Físicas Trigonométricas (Alineadas con Key Light Three.js [-3.5, 11, 4.2]: X_off = 0.32 * Y_off) ── */
-  --cf-shadow-card: 1px 2px 5px rgba(15, 23, 42, 0.03), 3px 8px 24px -2px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --cf-shadow-elevated: 2px 4px 10px rgba(15, 23, 42, 0.04), 5px 16px 36px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --cf-shadow-pill: 0 4px 14px rgba(26, 98, 255, 0.22);
-  --cf-shadow-dock: 1px 3px 8px rgba(15, 23, 42, 0.03), 4px 14px 32px -4px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --cf-shadow-tray: 2px 4px 12px rgba(15, 23, 42, 0.03), 6px 20px 48px -6px rgba(15, 23, 42, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* ── Sombras Soft UI / Apple HIG ──────────────────────────────────────── */
+  --cf-shadow-card: 1px 2px 5px rgba(0, 29, 57, 0.04), 3px 8px 24px -2px rgba(0, 29, 57, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --cf-shadow-elevated: 2px 4px 10px rgba(0, 29, 57, 0.05), 5px 16px 36px -4px rgba(0, 29, 57, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --cf-shadow-pill: 0 4px 14px rgba(10, 65, 116, 0.24);
+  --cf-shadow-dock: 1px 3px 8px rgba(0, 29, 57, 0.04), 4px 14px 32px -4px rgba(0, 29, 57, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cf-shadow-tray: 2px 4px 12px rgba(0, 29, 57, 0.04), 6px 20px 48px -6px rgba(0, 29, 57, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 
   /* ── Tipografía (Sistema iOS) ─────────────────────────────────────────── */
   --cf-font-ui: "Manrope", system-ui, -apple-system, sans-serif;

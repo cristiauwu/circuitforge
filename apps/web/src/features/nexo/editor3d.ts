@@ -343,8 +343,8 @@ export function createProjectLayer(options: ProjectLayerOptions): ProjectLayer {
   ghostRoot.visible = false
   root.add(ghostRoot)
   const ghostValidMat = new THREE.MeshStandardMaterial({
-    color: '#2563eb',
-    emissive: '#1d4ed8',
+    color: '#4e8ea2',
+    emissive: '#0a4174',
     emissiveIntensity: 0.3,
     transparent: true,
     opacity: 0.42,
@@ -1307,7 +1307,7 @@ export function createProjectLayer(options: ProjectLayerOptions): ProjectLayer {
         } else {
           snapRingMesh.position.set(worldPos.x, 0.015, worldPos.z)
         }
-        snapRingMaterial.color.set(valid ? '#2563eb' : '#ef4444')
+        snapRingMaterial.color.set(valid ? '#4e8ea2' : '#ef4444')
         snapRingMesh.visible = true
         ghostRoot.visible = true
         invalidate()
