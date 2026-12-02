@@ -6,7 +6,7 @@ import {
   type PinType,
   type Project,
 } from '@circuitforge/netlist'
-import { type FC, memo, type RefObject, useEffect, useMemo, useState } from 'react'
+import { type FC, memo, type RefObject, useEffect, useMemo, useRef, useState } from 'react'
 import type { ProjectController } from '@/features/nexo/projectController'
 import { useNexoSession } from '@/features/nexo/session'
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/features/nexo/spanishLabels'
 import { CATALOG_INDEX, CATEGORY_LABELS, type CatalogFixture } from '@/lib/fixtures/components'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
+import { highlightCpp } from './cppHighlight'
 import './EditorInspectorDrawer.css'
 
 export type InspectorSectionTab = 'resumen' | 'pines' | 'ficha'
@@ -127,6 +128,8 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   const [codeWarning, setCodeWarning] = useState<string | null>(null)
   const [serialVisible, setSerialVisible] = useState(false)
   const [serialPhase, setSerialPhase] = useState<'idle' | 'uploading' | 'running'>('idle')
+  const linesRef = useRef<HTMLPreElement>(null)
+  const highlightRef = useRef<HTMLPreElement>(null)
   const storeSerialLines = useSimulationStore((s) => s.serialLines)
   const compileErrors = useSimulationStore((s) => s.compileErrors)
   const verifyCode = useSimulationStore((s) => s.verifyCode)
@@ -522,20 +525,33 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
         )}
 
         <div className="cf-insp-code-wrap">
-          <pre className="cf-insp-lines" aria-hidden="true" style={{ margin: 0 }}>
+          <pre ref={linesRef} className="cf-insp-lines" aria-hidden="true" style={{ margin: 0 }}>
             {Array.from({ length: codeLineCount }, (_, idx) => idx + 1).join('\n')}
           </pre>
-          <textarea
-            className="cf-insp-textarea"
-            aria-label="Código para probar componentes en ESP32"
-            value={code}
-            onChange={(e) => {
-              useNexoSession.getState().continueWork()
-              if (codeWarning && e.target.value.trim()) setCodeWarning(null)
-              setCode(e.target.value)
-            }}
-            spellCheck={false}
-          />
+          <div className="cf-insp-code-stage">
+            <pre ref={highlightRef} className="cf-insp-highlight" aria-hidden="true">
+              {highlightCpp(code)}
+              {code.endsWith('\n') ? ' ' : ''}
+            </pre>
+            <textarea
+              className="cf-insp-textarea"
+              aria-label="Código para probar componentes en ESP32"
+              value={code}
+              onScroll={(e) => {
+                if (linesRef.current) linesRef.current.scrollTop = e.currentTarget.scrollTop
+                if (highlightRef.current) {
+                  highlightRef.current.scrollTop = e.currentTarget.scrollTop
+                  highlightRef.current.scrollLeft = e.currentTarget.scrollLeft
+                }
+              }}
+              onChange={(e) => {
+                useNexoSession.getState().continueWork()
+                if (codeWarning && e.target.value.trim()) setCodeWarning(null)
+                setCode(e.target.value)
+              }}
+              spellCheck={false}
+            />
+          </div>
         </div>
 
         {serialVisible && (
