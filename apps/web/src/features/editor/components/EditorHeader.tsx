@@ -146,8 +146,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   hasErcError,
   leftDockOpen,
   onToggleLeftDock,
-  toolsOpen,
-  onToggleTools,
   onOpenCommandPalette,
   onUndo,
   onRedo,
@@ -155,7 +153,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   canRedoState,
   wiringPending,
   onCancelWiring,
-  toolsTriggerRef,
 }) => {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [accountOpen, setAccountOpen] = useState(false)
@@ -261,17 +258,20 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
       <div className="nx-actions">
         <button
           type="button"
-          className={`nx-button nx-button-primary nx-sim-toolbar-btn${simError ? ' is-error' : isSimRunning ? ' active' : ''}`}
+          className={`nx-button nx-sim-toolbar-btn${simError ? ' is-error' : isSimRunning ? ' active' : ''}`}
+          style={{
+            background: simError ? '#dc2626' : isSimRunning ? '#dc2626' : '#f97316',
+            borderColor: 'transparent',
+            color: '#ffffff',
+            minWidth: '38px',
+            padding: '0 12px',
+          }}
           onClick={onToggleSim}
-          title="Ejecutar o pausar simulación DC MNA (F5)"
+          title={isSimRunning ? 'Detener programa y simulación (F5)' : 'Cargar código al ESP32 y ejecutar (F5)'}
+          aria-label={isSimRunning ? 'Detener ejecución' : 'Cargar código y ejecutar'}
           aria-pressed={isSimRunning}
         >
-          <span
-            className="nx-sim-dot"
-            data-status={simError ? 'error' : isSimRunning ? 'active' : 'idle'}
-            aria-hidden="true"
-          />
-          <span>{simError ? 'Error MNA' : isSimRunning ? 'Simulando' : 'Simular DC'}</span>
+          <span aria-hidden="true">{isSimRunning ? '■' : '▶'}</span>
         </button>
 
         <button
@@ -321,19 +321,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
             Catálogo
           </button>
         )}
-
-        <button
-          ref={toolsTriggerRef as React.RefObject<HTMLButtonElement>}
-          type="button"
-          className="nx-button"
-          data-active={toolsOpen}
-          onClick={(e) => onToggleTools(e.currentTarget)}
-          aria-expanded={toolsOpen}
-          aria-controls="editor-tools"
-          title="Alternar inspector derecho (])"
-        >
-          Inspector
-        </button>
 
         <div className="cf-settings-wrap" ref={settingsRef}>
           <button

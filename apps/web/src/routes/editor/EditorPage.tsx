@@ -16,9 +16,14 @@ import { resolveShortcut, toKeyEventLike } from '@/features/editor/canvas/keyboa
 import { EditorCatalogDrawer } from '@/features/editor/components/EditorCatalogDrawer'
 import { EditorFloatingDock } from '@/features/editor/components/EditorFloatingDock'
 import { EditorHeader } from '@/features/editor/components/EditorHeader'
-import { EditorInspectorDrawer } from '@/features/editor/components/EditorInspectorDrawer'
 import { EditorStatusBar } from '@/features/editor/components/EditorStatusBar'
 import { type CadTool, EditorToolRail } from '@/features/editor/components/EditorToolRail'
+
+const EditorInspectorDrawer = lazy(() =>
+  import('@/features/editor/components/EditorInspectorDrawer').then((m) => ({
+    default: m.EditorInspectorDrawer,
+  })),
+)
 import { WorkspaceSplit } from '@/features/editor/workspace/WorkspaceSplit'
 import { canShowSplit, clampSplitWidth } from '@/features/editor/workspace/workspaceLayout'
 import { isEditableType } from '@/features/nexo/capabilities'
@@ -112,7 +117,7 @@ export function EditorPage() {
   const [tool, setTool] = useState<'part' | 'project'>('part')
   const [activeCadTool, setActiveCadTool] = useState<CadTool>('select')
   const [catalogOpen, setCatalogOpen] = useState(() => window.innerWidth >= 1024)
-  const [toolsOpen, setToolsOpen] = useState(() => window.innerWidth >= 1180)
+  const [toolsOpen, setToolsOpen] = useState(true)
   const [zenMode, setZenMode] = useState(false)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
   const [shortcutsOpen, setShortcutsOpen] = useState(false)
@@ -601,6 +606,18 @@ export function EditorPage() {
     sceneRef.current = api
   }, [])
 
+  const handleToggleSim = useCallback(() => {
+    useNexoSession.getState().continueWork()
+    simTriggerRef.current = document.activeElement as HTMLElement | null
+    setErcOpen(false)
+    if (!isSimRunning) {
+      if (project) toggleSimulation(project)
+      setSimOpen(true)
+    } else {
+      setSimOpen((prev) => !prev)
+    }
+  }, [isSimRunning, project, toggleSimulation])
+
   return (
     <div className={`nexo-app nexo-app-editor${zenMode ? ' is-zen' : ''}`} data-theme="light">
       <EditorHeader
@@ -622,17 +639,7 @@ export function EditorPage() {
         canSplit={canSplitWithAutoCollapse}
         isSimRunning={isSimRunning}
         simError={simError}
-        onToggleSim={() => {
-          useNexoSession.getState().continueWork()
-          simTriggerRef.current = document.activeElement as HTMLElement | null
-          setErcOpen(false)
-          if (!isSimRunning) {
-            if (project) toggleSimulation(project)
-            setSimOpen(true)
-          } else {
-            setSimOpen((prev) => !prev)
-          }
-        }}
+        onToggleSim={handleToggleSim}
         diagnosticsOpen={ercOpen}
         onToggleDiagnostics={() => {
           useNexoSession.getState().continueWork()
@@ -1099,32 +1106,37 @@ export function EditorPage() {
           </div>
         </div>
 
-        <EditorInspectorDrawer
-          toolsOpen={!zenMode && toolsOpen}
-          onClose={() => closeDrawer('tools')}
-          toolsRef={toolsRef}
-          tool={tool}
-          onToolChange={(t) => {
-            useNexoSession.getState().continueWork()
-            setTool(t)
-          }}
-          selected={selected ?? null}
-          fixture={fixture}
-          inspectedCatalogTypeId={!selected ? inspectedCatalogTypeId : null}
-          onStartCatalogPlacement={startPlacement}
-          project={project ?? null}
-          controller={controllerRef.current}
-          setMessage={setMessage}
-          snapshotPendingWiring={snapshot?.wiring.pending}
-          onPin={pin}
-          notes={notes}
-          onNotesChange={(n) => {
-            useNexoSession.getState().continueWork()
-            setNotes(n)
-          }}
-          windowWidth={windowWidth}
-          onWireRemove={(id) => requestWireDisconnect(id)}
-        />
+        <Suspense fallback={null}>
+          <EditorInspectorDrawer
+            toolsOpen={!zenMode && toolsOpen}
+            onClose={() => closeDrawer('tools')}
+            toolsRef={toolsRef}
+            tool={tool}
+            onToolChange={(t) => {
+              useNexoSession.getState().continueWork()
+              setTool(t)
+            }}
+            selected={selected ?? null}
+            fixture={fixture}
+            inspectedCatalogTypeId={!selected ? inspectedCatalogTypeId : null}
+            onStartCatalogPlacement={startPlacement}
+            project={project ?? null}
+            controller={controllerRef.current}
+            setMessage={setMessage}
+            snapshotPendingWiring={snapshot?.wiring.pending}
+            onPin={pin}
+            notes={notes}
+            onNotesChange={(n) => {
+              useNexoSession.getState().continueWork()
+              setNotes(n)
+            }}
+            windowWidth={windowWidth}
+            onWireRemove={(id) => requestWireDisconnect(id)}
+            isSimRunning={isSimRunning}
+            simError={simError}
+            onToggleSim={handleToggleSim}
+          />
+        </Suspense>
       </div>
 
       {!zenMode && diagnosticsOpen && (
