@@ -13,7 +13,11 @@ export function NexoHeader() {
   return (
     <header className="nx-header">
       <div className="nx-header-inner">
-        <Link className="nx-brand" to={authenticated ? '/editor' : '/'} aria-label="CircuitForge, inicio">
+        <Link
+          className="nx-brand"
+          to={authenticated ? '/dashboard' : '/'}
+          aria-label="CircuitForge, ir al dashboard"
+        >
           CircuitForge
           <svg
             className="nx-brand-mark"
@@ -27,8 +31,8 @@ export function NexoHeader() {
           </svg>
         </Link>
         <nav className="nx-nav" aria-label="Navegación principal">
-          <NavLink className="nx-nav-link" to="/editor">
-            Laboratorio
+          <NavLink className="nx-nav-link" to="/dashboard">
+            Dashboard
           </NavLink>
           <NavLink className="nx-nav-link" to="/biblioteca">
             Biblioteca
@@ -38,7 +42,7 @@ export function NexoHeader() {
           </NavLink>
         </nav>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <Link className="nx-button nx-button-primary nx-header-action" to="/editor">
+          <Link className="nx-button nx-button-primary nx-header-action" to="/laboratorio">
             Abrir laboratorio
           </Link>
           {authenticated && (

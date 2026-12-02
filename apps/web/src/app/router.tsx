@@ -8,6 +8,9 @@ import { AuthGuard } from './AuthGuard'
 const LoginPage = lazy(() =>
   import('@/routes/login/LoginPage').then((m) => ({ default: m.LoginPage })),
 )
+const DashboardPage = lazy(() =>
+  import('@/routes/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
+)
 const EditorPage = lazy(() =>
   import('@/routes/editor/EditorPage').then((m) => ({ default: m.EditorPage })),
 )
@@ -113,6 +116,17 @@ export const router = createBrowserRouter([
           <Suspense fallback={<RouteFallback />}>
             <LoginPage initialMode="login" openRecoverOnMount />
           </Suspense>
+        ),
+      },
+      {
+        path: 'dashboard',
+        errorElement: <RouteError />,
+        element: (
+          <AuthGuard>
+            <Suspense fallback={<RouteFallback />}>
+              <DashboardPage />
+            </Suspense>
+          </AuthGuard>
         ),
       },
       {

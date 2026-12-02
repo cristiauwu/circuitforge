@@ -156,6 +156,11 @@ export function ProjectsPage() {
     <div className="nx-page cf-projects-hub">
       <header className="nx-page-heading cf-hub-header">
         <div>
+          <nav className="cf-breadcrumb" aria-label="Ruta de navegación">
+            <Link to="/dashboard">Dashboard</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Proyectos</span>
+          </nav>
           <h1>Project Hub</h1>
           <p className="nx-muted">
             Espacios de trabajo multiproyecto guardados en IndexedDB y plantillas reales simulables.
@@ -179,9 +184,6 @@ export function ProjectsPage() {
             hidden
             onChange={handleImportFile}
           />
-          <Link className="nx-button nx-button-ghost" to="/editor">
-            Continuar en laboratorio
-          </Link>
         </div>
       </header>
 
@@ -213,7 +215,7 @@ export function ProjectsPage() {
           </div>
         </div>
         <div className="cf-project-card__actions-group">
-          <Link className="nx-button nx-button-primary" to="/editor">
+          <Link className="nx-button nx-button-primary" to="/laboratorio">
             Abrir en laboratorio 3D
           </Link>
           <Link className="nx-button nx-button-secondary" to="/biblioteca">

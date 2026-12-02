@@ -41,13 +41,13 @@ describe('CircuitThumbnail & thumbnail3d', () => {
     expect(html).toContain('Sin componentes')
   })
 
-  it('renderiza vista 2D reconocible con miniaturas reales y cables del proyecto', () => {
+  it('muestra únicamente previsualización 3D o placeholder de marca sin toggle 3D/2D', () => {
     const project = buildSampleProject()
     const html = renderToStaticMarkup(<CircuitThumbnail project={project} />)
-    expect(html).toContain('<image')
-    expect(html).toContain('V1')
-    expect(html).toContain('R1')
-    expect(html).toContain('<path')
+    expect(html).toContain('data-preview-mode="3d"')
+    expect(html).toContain('Vista 3D · 2 piezas')
+    expect(html).not.toContain('Modo de previsualización')
+    expect(html).not.toContain('>2D<')
   })
 
   it('invalida computeCircuitSignature cuando cambian posición, rotación, params o cables', () => {
