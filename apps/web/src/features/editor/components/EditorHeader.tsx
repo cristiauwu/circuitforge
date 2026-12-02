@@ -199,7 +199,7 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   return (
     <header className="nx-header cf-cad-header">
       <div className="nx-brand">
-        <Link to="/proyectos" className="nx-logo cf-cad-logo" title="Volver al Project Hub">
+        <Link to="/dashboard" className="nx-logo cf-cad-logo" title="Ir al Dashboard">
           <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <rect x="3" y="3" width="14" height="14" rx="3" />
             <path d="M7 10h6M10 7v6" />
