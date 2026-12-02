@@ -37,13 +37,19 @@
   --cf-accent-hover: #05444c;
   --cf-on-accent: #ffffff;
   --cf-accent-subtle: #a4dedc;
+  --cf-accent-wash: #e3f4f3;
+  --cf-accent-wash-border: rgba(7, 92, 102, 0.22);
   --cf-accent-ocean: #55b5b7;
   --cf-accent-sky: #a4dedc;
   --cf-accent-warm: #55b5b7;
+  --cf-focus-ring: rgba(85, 181, 183, 0.32);
 
   /* ── Indicadores y Señal ─────────────────────────────────────────────── */
   --cf-signal: #55b5b7;
   --cf-success: #10b981;
+  --cf-success-bg: #e7f6f0;
+  --cf-success-border: #9bd8bf;
+  --cf-success-ink: #065f46;
   --cf-warning: #f59e0b;
   --cf-error: #ef4444;
   --cf-danger: #b91c1c;

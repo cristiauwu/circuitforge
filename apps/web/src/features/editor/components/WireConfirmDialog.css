@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(15, 23, 42, 0.38);
+  background: var(--cf-scrim, rgba(7, 92, 102, 0.28));
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }

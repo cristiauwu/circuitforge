@@ -30,10 +30,10 @@
   display: inline-block;
 }
 .nx-dot--blue {
-  background: #1a62ff;
+  background: var(--cf-accent, #075c66);
 }
 .nx-dot--green {
-  background: #10b981;
+  background: var(--cf-accent-ocean, #55b5b7);
 }
 .nx-dot--amber {
   background: #f59e0b;

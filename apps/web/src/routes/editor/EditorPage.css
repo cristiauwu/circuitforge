@@ -95,12 +95,12 @@
 
 .nexo-app-editor .nx-actions .nx-button:not(.nx-button-primary):not(.nx-button-ghost):hover:not(:disabled) {
   background: var(--cf-surface-alt);
-  border-color: rgba(26, 98, 255, 0.35);
+  border-color: rgba(7, 92, 102, 0.35);
 }
 
 .nexo-app-editor .nx-actions .nx-button[data-active="true"] {
   background: var(--cf-accent-subtle);
-  border-color: rgba(26, 98, 255, 0.4);
+  border-color: rgba(7, 92, 102, 0.42);
   color: var(--cf-accent);
   font-weight: 600;
 }
@@ -174,7 +174,7 @@
 }
 
 .nexo-app-editor .nx-sim-dot[data-status="active"] {
-  background: #34d399;
+  background: #55b5b7;
   box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
 }
 
@@ -188,8 +188,8 @@
   gap: 8px;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: #eff6ff;
-  border: 1px solid rgba(26, 98, 255, 0.25);
+  background: #e3f4f3;
+  border: 1px solid rgba(7, 92, 102, 0.24);
   color: var(--cf-accent);
   font-size: 11px;
   font-weight: 600;
@@ -199,7 +199,7 @@
   min-height: 24px;
   padding: 2px 8px;
   border-radius: 9999px;
-  border: 1px solid rgba(26, 98, 255, 0.25);
+  border: 1px solid rgba(7, 92, 102, 0.24);
   background: #ffffff;
   color: var(--cf-ink);
   font-size: 11px;
@@ -271,7 +271,7 @@
 }
 
 .nx-code-btn:focus-visible {
-  outline: 2px solid #60a5fa;
+  outline: 2px solid #55b5b7;
   outline-offset: 2px;
 }
 
@@ -453,8 +453,8 @@
 }
 
 .cf-rail-btn.is-active {
-  background: rgba(26, 98, 255, 0.12);
-  border-color: rgba(26, 98, 255, 0.35);
+  background: rgba(164, 222, 220, 0.42);
+  border-color: rgba(7, 92, 102, 0.35);
   color: var(--cf-accent);
 }
 
@@ -509,7 +509,7 @@
 }
 
 .cf-dock-tab.is-active {
-  background: rgba(26, 98, 255, 0.1);
+  background: rgba(164, 222, 220, 0.38);
   color: var(--cf-accent);
 }
 
@@ -558,7 +558,7 @@
 }
 
 .cf-catalog-row:hover {
-  border-color: rgba(26, 98, 255, 0.35);
+  border-color: rgba(7, 92, 102, 0.35);
   background: var(--cf-surface-alt);
 }
 
@@ -675,7 +675,7 @@
 }
 
 .cf-outliner-row.is-selected {
-  background: rgba(26, 98, 255, 0.12);
+  background: rgba(164, 222, 220, 0.42);
   color: var(--cf-accent);
   font-weight: 600;
 }
@@ -754,7 +754,7 @@
 }
 
 .cf-status-pill.is-live {
-  color: #059669;
+  color: #075c66;
 }
 
 .cf-status-dot {
@@ -774,8 +774,8 @@
   padding: 1px 6px;
   font-size: 11px;
   font-weight: 700;
-  background: #ecfdf5;
-  color: #047857;
+  background: #e7f6f0;
+  color: #065f46;
   cursor: pointer;
 }
 
@@ -891,7 +891,7 @@
 }
 
 .cf-cmdk-item.is-active {
-  background: rgba(26, 98, 255, 0.1);
+  background: rgba(164, 222, 220, 0.38);
 }
 
 .cf-cmdk-group {
@@ -998,14 +998,14 @@
 .cf-probe-head span:last-child {
   margin-left: auto;
   font-size: 10px;
-  color: #34d399;
+  color: #55b5b7;
 }
 
 .cf-probe-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #38bdf8;
+  background: #55b5b7;
 }
 
 .cf-probe-body {
@@ -1243,9 +1243,9 @@
 }
 
 .cf-sim-state-pill.is-live {
-  background: #ecfdf5;
-  border-color: #a7f3d0;
-  color: #047857;
+  background: #e7f6f0;
+  border-color: #9bd8bf;
+  color: #065f46;
 }
 
 .cf-sim-state-pill.is-error {

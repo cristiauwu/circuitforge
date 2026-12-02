@@ -104,7 +104,7 @@ const ErcStatusButton: React.FC<{
   ercViolationsCount: number
   hasErcError: boolean
 }> = ({ diagnosticsOpen, onToggleDiagnostics, ercViolationsCount, hasErcError }) => {
-  const dotColor = hasErcError ? '#ef4444' : ercViolationsCount > 0 ? '#f59e0b' : '#10b981'
+  const dotColor = hasErcError ? 'var(--cf-error, #ef4444)' : ercViolationsCount > 0 ? 'var(--cf-warning, #f59e0b)' : 'var(--cf-success, #10b981)'
   return (
     <button
       type="button"

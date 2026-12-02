@@ -99,9 +99,9 @@
   align-items: center;
   gap: 10px;
   text-decoration: none;
-  color: #1e3a8a;
+  color: var(--cf-accent, #075c66);
   font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  font-weight: 500;
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: -0.02em;
   width: fit-content;
@@ -112,7 +112,7 @@
   font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
   font-size: 28px;
   font-weight: 700;
-  color: #111827;
+  color: var(--cf-text, #174c54);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -120,7 +120,7 @@
 .cf-login-sub {
   margin: 0 0 2px;
   font-size: 15px;
-  color: #4b5563;
+  color: var(--cf-text-secondary, #52565d);
 }
 
 .cf-login-alert {
@@ -137,9 +137,9 @@
 }
 
 .cf-login-alert.is-success {
-  background: #ecfdf5;
-  border-color: #10b981;
-  color: #065f46;
+  background: var(--cf-success-bg, #e7f6f0);
+  border-color: var(--cf-success-border, #9bd8bf);
+  color: var(--cf-success-ink, #065f46);
 }
 
 .cf-field {
@@ -151,16 +151,16 @@
 .cf-field label {
   font-size: 14px;
   font-weight: 500;
-  color: #374151;
+  color: var(--cf-text, #174c54);
 }
 
 .cf-field input {
   width: 100%;
   padding: 10px 13px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #111827;
+  border-radius: 12px;
+  border: 1px solid var(--cf-grid, #d5dde1);
+  background: var(--cf-surface-raised, #ffffff);
+  color: var(--cf-text, #174c54);
   font-size: 16px;
   font-family: inherit;
   transition:
@@ -169,17 +169,17 @@
 }
 
 .cf-field input::placeholder {
-  color: #9ca3af;
+  color: var(--cf-grid-strong, #a8adb3);
 }
 
 .cf-field input:hover:not(:disabled) {
-  border-color: #9ca3af;
+  border-color: var(--cf-accent-ocean, #55b5b7);
 }
 
 .cf-field input:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+  border-color: var(--cf-accent, #075c66);
+  box-shadow: 0 0 0 3px var(--cf-focus-ring, rgba(85, 181, 183, 0.32));
 }
 
 .cf-field input[aria-invalid='true'] {
@@ -199,7 +199,7 @@
 }
 
 .cf-field input.is-valid {
-  border-color: #10b981;
+  border-color: var(--cf-accent-ocean, #55b5b7);
 }
 
 .cf-field-error {
@@ -246,8 +246,8 @@
   padding: 12px 16px;
   border-radius: 18px;
   border: none;
-  background: #075c66;
-  color: #ffffff;
+  background: var(--cf-accent, #075c66);
+  color: var(--cf-on-accent, #ffffff);
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
@@ -259,17 +259,19 @@
   gap: 8px;
   transition:
     background-color 180ms ease,
+    box-shadow 180ms ease,
     transform 180ms ease;
 }
 
 .cf-submit-btn:hover:not(:disabled) {
-  background: #05444c;
+  background: var(--cf-accent-hover, #05444c);
   transform: translateY(-1px);
 }
 
 .cf-submit-btn:active:not(:disabled) {
-  background: #075c66;
-  transform: scale(0.97);
+  background: var(--cf-accent, #075c66);
+  box-shadow: inset 3px 3px 8px rgba(4, 55, 61, 0.45), inset -2px -2px 6px rgba(85, 181, 183, 0.22);
+  transform: scale(0.985);
 }
 
 .cf-submit-btn:disabled {
@@ -325,10 +327,10 @@
 
 .cf-social-btn {
   padding: 9px 12px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
-  color: #374151;
+  border-radius: 12px;
+  border: 1px solid var(--cf-grid, #d5dde1);
+  background: var(--cf-surface, #f7f8f6);
+  color: var(--cf-text, #174c54);
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
@@ -342,12 +344,12 @@
 }
 
 .cf-social-btn:hover {
-  background: #f8fafc;
-  border-color: #93c5fd;
+  background: var(--cf-surface-raised, #ffffff);
+  border-color: var(--cf-accent-ocean, #55b5b7);
 }
 
 .cf-social-btn:focus-visible {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--cf-accent, #075c66);
   outline-offset: 2px;
 }
 
@@ -374,7 +376,7 @@
   color: #ffffff;
   background: linear-gradient(150deg, #075c66 0%, #55b5b7 100%);
   border-radius: 0 48px 48px 0;
-  box-shadow: 0 12px 36px rgba(30, 64, 175, 0.28);
+  box-shadow: 0 12px 36px rgba(7, 92, 102, 0.22);
   overflow: hidden;
   transition:
     left 600ms ease-in-out,
@@ -517,9 +519,9 @@
   right: 16px;
   z-index: 60;
   padding: 12px 16px;
-  border-radius: 8px;
-  background: #10b981;
-  color: #ffffff;
+  border-radius: 12px;
+  background: var(--cf-accent, #075c66);
+  color: var(--cf-on-accent, #ffffff);
   font-size: 14px;
   font-weight: 500;
   display: inline-flex;

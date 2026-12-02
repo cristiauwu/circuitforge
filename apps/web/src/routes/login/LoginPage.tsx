@@ -67,16 +67,16 @@ function BrandLockup() {
   return (
     <div className="cf-brand-lockup">
       <svg viewBox="0 0 28 28" width="26" height="26" fill="none" aria-hidden="true">
-        <rect x="2" y="2" width="24" height="24" rx="6" stroke="#2563EB" strokeWidth="2" />
+        <rect x="2" y="2" width="24" height="24" rx="6" stroke="#075C66" strokeWidth="2" />
         <path
           d="M8 19V9h7l4 4"
-          stroke="#2563EB"
+          stroke="#075C66"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="19" cy="13" r="2.2" fill="#3B82F6" />
-        <circle cx="8" cy="19" r="2" fill="#10B981" />
+        <circle cx="19" cy="13" r="2.2" fill="#55B5B7" />
+        <circle cx="8" cy="19" r="2" fill="#A4DEDC" stroke="#075C66" strokeWidth="1.2" />
       </svg>
       <span>CircuitForge</span>
     </div>
@@ -316,10 +316,10 @@ export function LoginPage({
       }}
     >
       <svg className="cf-login-pcb-bg" viewBox="0 0 1200 720" fill="none" aria-hidden="true">
-        <path d="M40 140 H260 L320 200 H500" stroke="#93C5FD" strokeWidth="1.5" />
-        <circle cx="500" cy="200" r="4" fill="#3B82F6" />
-        <path d="M1160 560 H910 L840 490 H660" stroke="#93C5FD" strokeWidth="1.5" />
-        <circle cx="660" cy="490" r="4" fill="#3B82F6" />
+        <path d="M40 140 H260 L320 200 H500" stroke="#D5DDE1" strokeWidth="1.5" />
+        <circle cx="500" cy="200" r="4" fill="#55B5B7" />
+        <path d="M1160 560 H910 L840 490 H660" stroke="#D5DDE1" strokeWidth="1.5" />
+        <circle cx="660" cy="490" r="4" fill="#55B5B7" />
       </svg>
 
       <div className="cf-sr-only" aria-live="polite">

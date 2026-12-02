@@ -142,9 +142,9 @@
   gap: 12px;
   padding: 14px 16px;
   border-radius: 10px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  color: #166534;
+  background: var(--cf-success-bg, #e7f6f0);
+  border: 1px solid var(--cf-success-border, #9bd8bf);
+  color: var(--cf-success-ink, #065f46);
   font-size: 13px;
 }
 
@@ -198,7 +198,7 @@
 }
 
 .cf-erc-card.is-selected {
-  box-shadow: 0 0 0 2px rgba(26, 86, 219, 0.25);
+  box-shadow: 0 0 0 2px var(--cf-focus-ring, rgba(85, 181, 183, 0.32));
   border-color: var(--cf-accent);
 }
 

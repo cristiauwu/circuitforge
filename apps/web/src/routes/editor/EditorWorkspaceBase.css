@@ -55,11 +55,11 @@
   transform: scale(0.97);
 }
 .nx-hud-dock-btn[aria-pressed="true"] {
-  background: #1a62ff;
-  border-color: #1a62ff;
+  background: #075c66;
+  border-color: #075c66;
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 2px 10px rgba(26, 98, 255, 0.25);
+  box-shadow: 0 2px 10px rgba(7, 92, 102, 0.24);
 }
 .nx-hud-dock-divider {
   width: 1px;
@@ -80,9 +80,9 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: #eef4ff;
-  border: 1px solid rgba(26, 98, 255, 0.2);
-  color: #1a62ff;
+  background: #e3f4f3;
+  border: 1px solid rgba(7, 92, 102, 0.2);
+  color: #075c66;
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 600;
@@ -90,9 +90,9 @@
 .nx-badge {
   display: inline-flex;
   padding: 3px 10px;
-  background: #eef4ff;
-  color: #1a62ff;
-  border: 1px solid rgba(26, 98, 255, 0.15);
+  background: #e3f4f3;
+  color: #075c66;
+  border: 1px solid rgba(7, 92, 102, 0.16);
   border-radius: 9999px;
   font-size: 11px;
   font-weight: 600;
@@ -117,12 +117,12 @@
 
 .nx-sim-toolbar-btn:hover {
   background: #f8fafc;
-  border-color: rgba(26, 98, 255, 0.25);
-  color: #1a62ff;
+  border-color: rgba(7, 92, 102, 0.24);
+  color: #075c66;
 }
 
 .nx-sim-toolbar-btn.active {
-  background: #ecfdf5;
+  background: #e7f6f0;
   border-color: rgba(16, 185, 129, 0.35);
   color: #065f46;
 }
@@ -186,7 +186,7 @@
 
 .nx-sim-btn-primary {
   padding: 5px 12px;
-  background: #1a62ff;
+  background: #075c66;
   color: #ffffff;
   border: none;
   border-radius: 9999px;
@@ -199,7 +199,7 @@
 }
 
 .nx-sim-btn-primary:hover {
-  background: #1450d0;
+  background: #05444c;
 }
 
 .nx-sim-btn-primary:active {
@@ -330,7 +330,7 @@
 
 .nx-sim-pin-voltage {
   font-weight: 600;
-  color: #1a62ff;
+  color: #075c66;
   font-variant-numeric: tabular-nums;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
@@ -363,9 +363,9 @@
 }
 
 .nx-cancel-wiring-btn {
-  border: 1px solid rgba(26, 98, 255, 0.25);
+  border: 1px solid rgba(7, 92, 102, 0.24);
   background: #ffffff;
-  color: #1a62ff;
+  color: #075c66;
   border-radius: 9999px;
   padding: 2px 10px;
   font-size: 11px;
@@ -501,7 +501,7 @@
 }
 
 .nx-telemetry-dots .dot-blue {
-  background: #1a62ff;
+  background: #075c66;
 }
 
 .nx-telemetry-dots .dot-amber {
@@ -517,7 +517,7 @@
   font-size: 11px;
   padding: 2px 8px;
   border-radius: 9999px;
-  background: #ecfdf5;
+  background: #e7f6f0;
   color: #065f46;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -656,11 +656,11 @@
 }
 
 .nx-bargraph-fill.voltage {
-  background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+  background: linear-gradient(90deg, #55b5b7, #075c66);
 }
 
 .nx-bargraph-fill.current {
-  background: linear-gradient(90deg, #10b981, #059669);
+  background: linear-gradient(90deg, #10b981, #075c66);
 }
 
 .nx-bargraph-fill.power {
@@ -711,7 +711,7 @@
   padding: 3px 8px;
   border-radius: 6px;
   background: rgba(37, 99, 235, 0.08);
-  color: #1d4ed8;
+  color: #075c66;
   font-weight: 600;
   font-size: 11px;
   border: 1px solid rgba(37, 99, 235, 0.2);
@@ -721,9 +721,9 @@
 }
 
 .nx-violation-target-btn:hover {
-  background: #2563eb;
+  background: #075c66;
   color: #ffffff;
-  border-color: #2563eb;
+  border-color: #075c66;
   transform: translateY(-1px);
 }
 
@@ -856,10 +856,10 @@
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
+  background: #e7f6f0;
+  border: 1px solid #9bd8bf;
   border-radius: 10px;
-  color: #166534;
+  color: #065f46;
   font-size: 12px;
   font-weight: 500;
 }
@@ -894,7 +894,7 @@
 
 .nx-piece-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(26, 98, 255, 0.25);
+  border-color: rgba(7, 92, 102, 0.24);
   box-shadow:
     2px 4px 8px rgba(15, 23, 42, 0.03),
     3px 12px 24px -3px rgba(15, 23, 42, 0.07),
@@ -950,11 +950,11 @@
   font-size: 12px;
   padding: 6px 16px;
   border-radius: 9999px;
-  background: #1a62ff;
+  background: #075c66;
   color: #ffffff !important;
-  border: 1px solid #1a62ff;
+  border: 1px solid #075c66;
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(26, 98, 255, 0.22);
+  box-shadow: 0 2px 8px rgba(7, 92, 102, 0.2);
   cursor: pointer;
   transition:
     transform 120ms cubic-bezier(0.2, 0, 0, 1),
@@ -963,9 +963,9 @@
 }
 
 .nx-piece-add:hover {
-  background: #1453d8;
-  border-color: #1453d8;
-  box-shadow: 0 4px 14px rgba(26, 98, 255, 0.32);
+  background: #05444c;
+  border-color: #05444c;
+  box-shadow: 0 4px 14px rgba(7, 92, 102, 0.28);
 }
 
 .nx-piece-add:active {
@@ -1029,11 +1029,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #166534;
-  background: #f0fdf4;
+  color: #065f46;
+  background: #e7f6f0;
   padding: 3px 10px;
   border-radius: 9999px;
-  border: 1px solid #bbf7d0;
+  border: 1px solid #9bd8bf;
 }
 
 .nx-wiring-pulse-dot {
@@ -1114,12 +1114,12 @@
 }
 
 .nx-wiring-pin-tag {
-  color: #1a62ff;
+  color: #075c66;
   font-family: monospace;
 }
 
 .nx-wiring-step-val.highlighted {
-  color: #059669;
+  color: #075c66;
 }
 
 .nx-wiring-step-placeholder {
@@ -1163,8 +1163,8 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #38bdf8;
-  box-shadow: 0 0 6px #38bdf8;
+  background: #55b5b7;
+  box-shadow: 0 0 6px #55b5b7;
 }
 
 .nx-wiring-alert-card {
@@ -1334,7 +1334,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #0ea5e9;
+  background: #55b5b7;
   border: 2px solid #fff;
   box-shadow: 0 2px 6px rgba(14, 165, 233, 0.4);
   cursor: grab;
@@ -1435,7 +1435,7 @@
 
 .nx-actuator-toggle-btn--active {
   background: #10b981;
-  border-color: #059669;
+  border-color: #075c66;
   color: #fff;
   box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
 }

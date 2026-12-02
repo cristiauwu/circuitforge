@@ -206,10 +206,11 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  border: 1px solid var(--cf-hairline, rgba(15, 23, 42, 0.12));
-  background: #f8fafc;
-  border-radius: 6px;
-  padding: 3px 6px;
+  border: 1px solid var(--cf-hairline-strong, rgba(155, 169, 175, 0.35));
+  background: var(--cf-surface, #f7f8f6);
+  color: var(--cf-text, #174c54);
+  border-radius: 8px;
+  padding: 3px 7px;
   font-family: var(--cf-font-mono);
   font-size: 10.5px;
   font-weight: 600;
@@ -221,16 +222,16 @@
 }
 
 .cf-insp-pin-pill.is-pending {
-  border-color: #2563eb;
-  background: #dbeafe;
-  color: #1d4ed8;
+  border-color: var(--cf-accent, #075c66);
+  background: var(--cf-accent-wash, #e3f4f3);
+  color: var(--cf-accent, #075c66);
 }
 
 .cf-insp-dot {
   width: 7px;
   height: 7px;
   border-radius: 999px;
-  background: #2563eb;
+  background: var(--cf-accent-ocean, #55b5b7);
   flex-shrink: 0;
 }
 
@@ -239,7 +240,7 @@
 }
 
 .cf-insp-dot.is-gnd {
-  background: #334155;
+  background: var(--cf-text-secondary, #52565d);
 }
 
 .cf-insp-spec-pills {
@@ -250,9 +251,9 @@
 }
 
 .cf-insp-spec-pill {
-  border: 1px solid var(--cf-hairline, rgba(15, 23, 42, 0.12));
-  background: #f8fafc;
-  color: #334155;
+  border: 1px solid var(--cf-hairline-strong, rgba(155, 169, 175, 0.35));
+  background: var(--cf-surface, #f7f8f6);
+  color: var(--cf-text-secondary, #52565d);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 11.5px;

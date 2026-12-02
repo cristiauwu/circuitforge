@@ -47,9 +47,9 @@ export function AuthGuard({ children }: AuthGuardProps) {
           role="status"
           aria-live="polite"
           style={{
-            background: '#eff6ff',
-            color: '#1e3a8a',
-            borderBottom: '1px solid #bfdbfe',
+            background: 'var(--cf-accent-wash, #e3f4f3)',
+            color: 'var(--cf-accent, #075c66)',
+            borderBottom: '1px solid var(--cf-accent-wash-border, rgba(7, 92, 102, 0.22))',
             padding: '8px 16px',
             fontSize: '13px',
             textAlign: 'center',

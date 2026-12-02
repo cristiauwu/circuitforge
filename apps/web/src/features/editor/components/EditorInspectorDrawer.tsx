@@ -55,7 +55,7 @@ function ExpandIcon() {
 function CopyIcon({ copied }: { copied: boolean }) {
   if (copied) {
     return (
-      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#059669" strokeWidth="2" aria-hidden="true">
+      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="var(--cf-accent, #075c66)" strokeWidth="2" aria-hidden="true">
         <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     )

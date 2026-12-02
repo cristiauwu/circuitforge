@@ -1,6 +1,7 @@
 .cf-library-desktop {
   max-width: 1480px;
   padding-top: 84px;
+  min-width: 0;
 }
 
 .cf-library-master {
@@ -28,6 +29,7 @@
 
 .cf-library-card {
   width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -47,8 +49,8 @@
 }
 
 .cf-library-card[aria-current='true'] {
-  border-color: #075c66;
-  background: rgba(164, 222, 220, 0.35);
+  border-color: var(--cf-accent, #075c66);
+  background: var(--cf-accent-wash, #e3f4f3);
 }
 
 .cf-library-sticky {
