@@ -106,7 +106,7 @@ button:disabled {
 .nexo-app :is(input, textarea) {
   caret-color: var(--nx-focus);
 }
-.nexo-app button {
+:where(.nexo-app) button {
   color: inherit;
 }
 :where(.nexo-app:not(.nexo-app-editor)) :where(button, a) {
