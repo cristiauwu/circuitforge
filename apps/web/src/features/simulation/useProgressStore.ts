@@ -19,7 +19,7 @@ export const LAB_LESSONS: readonly LabLesson[] = [
     number: 1,
     title: 'LED Blink con resistencia',
     category: 'Básico',
-    templateId: 'led-resistor-5v',
+    templateId: 'esp32-protoboard-led-buzzer',
     description:
       'Enciende y apaga un LED protegido por una resistencia de 220 Ω usando un pin GPIO (pin de entrada y salida digital).',
     code: `// Lección 1: LED Blink en pin 13
@@ -51,7 +51,7 @@ void loop() {
     number: 2,
     title: 'Divisor de tensión 12 V',
     category: 'Básico',
-    templateId: 'voltage-divider-12v',
+    templateId: 'esp32-protoboard-led-buzzer',
     description:
       'Reduce 12 V a 6.00 V estables usando dos resistencias iguales en serie y verifica el resultado en SPICE (simulador eléctrico).',
     code: `// Lección 2: Lectura de divisor resistivo
@@ -135,7 +135,7 @@ void loop() {
     number: 5,
     title: 'Pulso PWM en ESP32',
     category: 'IoT',
-    templateId: 'led-resistor-5v',
+    templateId: 'esp32-protoboard-led-buzzer',
     description:
       'Genera una señal PWM (modulación por ancho de pulso) segura a 3.3 V para variar la intensidad de un LED.',
     code: `// Lección 5: Señal PWM en ESP32

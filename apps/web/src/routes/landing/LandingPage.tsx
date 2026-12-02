@@ -4,10 +4,7 @@ import type { SceneAPI } from '@/features/nexo/NexoScene'
 import { RevealText } from '@/ui/RevealText'
 
 const QUICK_TEMPLATES = [
-  { id: 'voltage-divider-12v', label: 'Divisor 12 V' },
-  { id: 'led-resistor-5v', label: 'LED + 220 Ω' },
-  { id: 'sensor-divider-ldr', label: 'Sensor LDR' },
-  { id: 'relay-spdt-switch', label: 'Relé SPDT' },
+  { id: 'esp32-protoboard-led-buzzer', label: 'ESP32: LED y Zumbador' },
 ] as const
 
 const NexoScene = lazy(() =>

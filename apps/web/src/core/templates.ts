@@ -1,4 +1,5 @@
 import {
+  buildMount,
   COMPONENT_INDEX,
   type Component,
   connectPins,
@@ -43,202 +44,96 @@ function makePart(
   }
 }
 
-function buildTemplateProject(
-  id: string,
-  name: string,
-  components: Component[],
-  connections: Array<[PinEndpoint, PinEndpoint]>,
-  nextComponentSeq: Record<string, number>,
-): Project {
+function buildEsp32PresentationProject(): Project {
+  const components: Component[] = [
+    makePart('U1', 'esp32', -192, 0, 0),
+    makePart('BB1', 'breadboard', 48, 0, 0),
+    makePart('R1', 'resistor', 48, 0, 0, { resistance: 220 }),
+    makePart('D1', 'led', 48, 0, 0),
+    makePart('M1', 'buzzer', 264, 0, 0),
+  ]
+
   let project: Project = {
-    ...createEmptyProject(id, name),
+    ...createEmptyProject('tpl-esp32-protoboard-led-buzzer', 'ESP32 en Protoboard: LED y Zumbador'),
     components,
-    nextComponentSeq,
+    nextComponentSeq: { U: 1, BB: 1, R: 1, D: 1, M: 1 },
   }
+
+  project = {
+    ...project,
+    mounts: [buildMount(project, 'R1', 'BB1', 'e6', 0)],
+  }
+  project = {
+    ...project,
+    mounts: [...(project.mounts ?? []), buildMount(project, 'D1', 'BB1', 'c14', 0)],
+  }
+
+  const connections: Array<[PinEndpoint, PinEndpoint]> = [
+    [
+      { componentId: 'U1', pinId: 'GPIO2' },
+      { componentId: 'R1', pinId: 'a' },
+    ],
+    [
+      { componentId: 'R1', pinId: 'b' },
+      { componentId: 'D1', pinId: 'anode' },
+    ],
+    [
+      { componentId: 'D1', pinId: 'cathode' },
+      { componentId: 'U1', pinId: 'GND' },
+    ],
+    [
+      { componentId: 'U1', pinId: 'GPIO4' },
+      { componentId: 'M1', pinId: 'positive' },
+    ],
+    [
+      { componentId: 'M1', pinId: 'negative' },
+      { componentId: 'U1', pinId: 'GND' },
+    ],
+  ]
+
   for (const [a, b] of connections) {
     project = connectPins(project, a, b)
   }
+
   return project
 }
 
-const VOLTAGE_DIVIDER_12V = buildTemplateProject(
-  'tpl-voltage-divider-12v',
-  'Divisor de tensión 12 V',
-  [
-    makePart('V1', 'dc_source', -220, 0, 0, { voltage: 12 }),
-    makePart('R1', 'resistor', -40, -60, 0, { resistance: 1000 }),
-    makePart('R2', 'resistor', 120, 60, 90, { resistance: 1000 }),
-    makePart('GND1', 'gnd_ref', -220, 140, 0),
-  ],
-  [
-    [
-      { componentId: 'V1', pinId: 'positive' },
-      { componentId: 'R1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'R1', pinId: 'b' },
-      { componentId: 'R2', pinId: 'a' },
-    ],
-    [
-      { componentId: 'R2', pinId: 'b' },
-      { componentId: 'V1', pinId: 'negative' },
-    ],
-    [
-      { componentId: 'V1', pinId: 'negative' },
-      { componentId: 'GND1', pinId: 'gnd' },
-    ],
-  ],
-  { V: 1, R: 2, GND: 1 },
-)
+const ESP32_PRESENTATION_CODE = `// Práctica de presentación: ESP32 + Protoboard + LED + Zumbador
+const int LED_PIN = 2;      // GPIO2 -> Resistencia 220 Ω -> Ánodo LED
+const int BUZZER_PIN = 4;   // GPIO4 (PWM) -> Positivo del Zumbador
 
-const LED_RESISTOR_5V = buildTemplateProject(
-  'tpl-led-resistor-5v',
-  'LED + resistencia limitadora 5 V',
-  [
-    makePart('V1', 'dc_source', -220, 0, 0, { voltage: 5 }),
-    makePart('R1', 'resistor', -30, -40, 0, { resistance: 220 }),
-    makePart('D1', 'led', 140, -40, 0),
-    makePart('GND1', 'gnd_ref', -220, 140, 0),
-  ],
-  [
-    [
-      { componentId: 'V1', pinId: 'positive' },
-      { componentId: 'R1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'R1', pinId: 'b' },
-      { componentId: 'D1', pinId: 'anode' },
-    ],
-    [
-      { componentId: 'D1', pinId: 'cathode' },
-      { componentId: 'V1', pinId: 'negative' },
-    ],
-    [
-      { componentId: 'V1', pinId: 'negative' },
-      { componentId: 'GND1', pinId: 'gnd' },
-    ],
-  ],
-  { V: 1, R: 1, D: 1, GND: 1 },
-)
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  Serial.begin(115200);
+  Serial.println("CircuitForge: ESP32 listo (LED + Zumbador)");
+}
 
-const SENSOR_DIVIDER_LDR = buildTemplateProject(
-  'tpl-sensor-divider-ldr',
-  'Divisor sensor LDR 5 V',
-  [
-    makePart('V1', 'dc_source', -220, 0, 0, { voltage: 5 }),
-    makePart('R1', 'resistor', -40, -60, 0, { resistance: 10000 }),
-    makePart('S1', 'ldr', 120, 60, 0, { lux: 120 }),
-    makePart('GND1', 'gnd_ref', -220, 140, 0),
-  ],
-  [
-    [
-      { componentId: 'V1', pinId: 'positive' },
-      { componentId: 'R1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'R1', pinId: 'b' },
-      { componentId: 'S1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'S1', pinId: 'b' },
-      { componentId: 'V1', pinId: 'negative' },
-    ],
-    [
-      { componentId: 'V1', pinId: 'negative' },
-      { componentId: 'GND1', pinId: 'gnd' },
-    ],
-  ],
-  { V: 1, R: 1, S: 1, GND: 1 },
-)
+void loop() {
+  digitalWrite(LED_PIN, HIGH);
+  tone(BUZZER_PIN, 880, 180);
+  Serial.println("Estado: LED encendido | Zumbador 880 Hz");
+  delay(600);
 
-const RELAY_SPDT_SWITCH = buildTemplateProject(
-  'tpl-relay-spdt-switch',
-  'Conmutación con Relé SPDT',
-  [
-    makePart('V1', 'dc_source', -260, 0, 0, { voltage: 5 }),
-    makePart('SW1', 'pushbutton', -150, 90, 0, { pressed: true }),
-    makePart('K1', 'relay_spdt', -40, -20, 0, { energized: true }),
-    makePart('R1', 'resistor', 140, -40, 0, { resistance: 330 }),
-    makePart('D1', 'led', 270, -40, 0),
-    makePart('GND1', 'gnd_ref', -260, 150, 0),
-  ],
-  [
-    [
-      { componentId: 'V1', pinId: 'positive' },
-      { componentId: 'SW1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'SW1', pinId: 'b' },
-      { componentId: 'K1', pinId: 'coil_a' },
-    ],
-    [
-      { componentId: 'K1', pinId: 'coil_b' },
-      { componentId: 'V1', pinId: 'negative' },
-    ],
-    [
-      { componentId: 'V1', pinId: 'positive' },
-      { componentId: 'K1', pinId: 'COM' },
-    ],
-    [
-      { componentId: 'K1', pinId: 'NO' },
-      { componentId: 'R1', pinId: 'a' },
-    ],
-    [
-      { componentId: 'R1', pinId: 'b' },
-      { componentId: 'D1', pinId: 'anode' },
-    ],
-    [
-      { componentId: 'D1', pinId: 'cathode' },
-      { componentId: 'V1', pinId: 'negative' },
-    ],
-    [
-      { componentId: 'V1', pinId: 'negative' },
-      { componentId: 'GND1', pinId: 'gnd' },
-    ],
-  ],
-  { V: 1, SW: 1, K: 1, R: 1, D: 1, GND: 1 },
-)
+  digitalWrite(LED_PIN, LOW);
+  noTone(BUZZER_PIN);
+  Serial.println("Estado: LED apagado | Zumbador en silencio");
+  delay(600);
+}
+`
 
 export const CIRCUIT_TEMPLATES: readonly CircuitTemplate[] = [
   {
-    id: 'voltage-divider-12v',
-    name: 'Divisor de tensión 12 V',
-    summary: 'Dos resistencias de 1 kΩ en serie sobre 12 V DC para obtener 6.00 V en el nodo medio.',
+    id: 'esp32-protoboard-led-buzzer',
+    name: 'ESP32 en Protoboard: LED y Zumbador',
+    summary:
+      'Práctica de presentación con ESP32, protoboard, LED protegido con resistencia de 220 Ω y zumbador piezoeléctrico cableados con código C++ listo para simular.',
     difficulty: 'Básico',
-    badge: 'Analógico · DC 12 V',
-    code: '// Plantilla: Divisor de tensión 12 V\n// V_out = V_in * (R2 / (R1 + R2)) = 6.00 V\n',
-    notes: 'Prueba variar R1 o R2 en el Inspector y vuelve a ejecutar Simular DC [F5].',
-    project: VOLTAGE_DIVIDER_12V,
-  },
-  {
-    id: 'led-resistor-5v',
-    name: 'LED + resistencia limitadora 5 V',
-    summary: 'Fuente de 5 V con resistencia de 220 Ω protegiendo un LED estándar (~13.6 mA).',
-    difficulty: 'Básico',
-    badge: 'Optoelectrónica · 5 V',
-    code: '// Plantilla: LED protegido a 5 V\n// I_LED ≈ (5 V - 2.0 V) / 220 Ω ≈ 13.6 mA\n',
-    notes: 'Cumple la regla ERC V-6 al incluir resistencia limitadora en serie.',
-    project: LED_RESISTOR_5V,
-  },
-  {
-    id: 'sensor-divider-ldr',
-    name: 'Divisor sensor LDR 5 V',
-    summary: 'Fotorresistencia LDR en serie con R1 de 10 kΩ para convertir iluminación (lux) en voltaje.',
-    difficulty: 'Intermedio',
-    badge: 'Sensores · LDR',
-    code: '// Plantilla: Puente sensor LDR\n// Cambia el parámetro "lux" en el Inspector para ver la caída de tensión.\n',
-    notes: 'Ajusta el parámetro lux de S1 en el Inspector para simular luz diurna o penumbra.',
-    project: SENSOR_DIVIDER_LDR,
-  },
-  {
-    id: 'relay-spdt-switch',
-    name: 'Conmutación con Relé SPDT',
-    summary: 'Relé SPDT energizado conmutando una carga LED + 330 Ω desde el contacto normalmente abierto (NO).',
-    difficulty: 'Intermedio',
-    badge: 'Actuadores · Relé SPDT',
-    code: '// Plantilla: Conmutación por Relé SPDT\n// Alterna "Energizado (manual)" en K1 para abrir o cerrar el contacto NO.\n',
-    notes: 'Selecciona K1 y alterna "Energizado (manual)" para comprobar el cambio de estado.',
-    project: RELAY_SPDT_SWITCH,
+    badge: 'ESP32 · Protoboard',
+    code: ESP32_PRESENTATION_CODE,
+    notes:
+      'Circuito de presentación listo: ejecuta la simulación o inspecciona el cableado entre GPIO2, GPIO4, protoboard, LED y zumbador.',
+    project: buildEsp32PresentationProject(),
   },
 ]
 
