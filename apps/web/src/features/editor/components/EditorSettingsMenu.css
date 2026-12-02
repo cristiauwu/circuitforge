@@ -2,13 +2,12 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 176px;
-  padding: 6px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--cf-hairline);
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  min-width: 184px;
+  padding: 8px;
+  border-radius: 20px;
+  background: #f7f8f6;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 9px 9px 20px rgba(155, 169, 175, 0.25), -9px -9px 20px rgba(255, 255, 255, 0.9);
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -29,8 +28,8 @@
 }
 
 .cf-settings-item:hover {
-  background: rgba(189, 216, 233, 0.55);
-  color: #001d39;
+  background: rgba(164, 222, 220, 0.45);
+  color: #075c66;
 }
 
 .cf-settings-item.is-danger:hover {
@@ -106,7 +105,7 @@
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  background: #0a4174;
+  background: #55b5b7;
   color: #ffffff;
   font-weight: 700;
   display: flex;

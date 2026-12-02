@@ -42,7 +42,7 @@
   bottom: 0;
   height: 2.5px;
   border-radius: 3px 3px 0 0;
-  background: #4e8ea2;
+  background: #55b5b7;
 }
 
 .cf-insp-top {
@@ -86,29 +86,36 @@
 }
 
 .cf-insp-icon-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 10px;
-  border: 1px solid rgba(0, 29, 57, 0.08);
-  background: #f7fafc;
-  color: #0a4174;
-  box-shadow: 1px 2px 6px rgba(0, 29, 57, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  width: 32px;
+  height: 32px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: #f7f8f6;
+  color: #174c54;
+  box-shadow: 4px 4px 10px rgba(155, 169, 175, 0.22), -4px -4px 10px rgba(255, 255, 255, 0.9);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .cf-insp-icon-btn:hover {
-  background: #bdd8e9;
-  color: #001d39;
+  transform: translateY(-1px);
+  background: #a4dedc;
+  color: #075c66;
+}
+
+.cf-insp-icon-btn:active {
+  transform: scale(0.96);
+  box-shadow: inset 3px 3px 6px rgba(155, 169, 175, 0.22), inset -3px -3px 6px rgba(255, 255, 255, 0.9);
 }
 
 .cf-insp-summary-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -116,33 +123,34 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 9px 11px;
-  border-radius: 12px;
-  border: 1px solid rgba(0, 29, 57, 0.08);
-  background: #f7fafc;
-  box-shadow: 1px 2px 6px rgba(0, 29, 57, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 10px 12px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: #f7f8f6;
+  box-shadow: 6px 6px 14px rgba(155, 169, 175, 0.2), -6px -6px 14px rgba(255, 255, 255, 0.9);
   text-align: left;
   cursor: pointer;
   width: 100%;
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
 }
 
 .cf-insp-summary-item:hover {
-  border-color: #6ea2b3;
-  background: #edf4f9;
+  transform: translateY(-1px);
+  background: #ffffff;
 }
 
 .cf-insp-summary-item.is-selected {
-  border-color: #4e8ea2;
-  background: rgba(189, 216, 233, 0.45);
+  border-color: #55b5b7;
+  background: rgba(164, 222, 220, 0.35);
 }
 
 .cf-insp-summary-badge {
-  width: 28px;
-  height: 28px;
-  border-radius: 9px;
-  background: #bdd8e9;
-  border: 1px solid rgba(10, 65, 116, 0.14);
-  color: #001d39;
+  width: 30px;
+  height: 30px;
+  border-radius: 12px;
+  background: #a4dedc;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  color: #075c66;
   font-size: 11px;
   font-weight: 700;
   display: flex;
@@ -253,8 +261,8 @@
 }
 
 .cf-insp-spec-pill.is-active {
-  background: #0a4174;
-  border-color: #0a4174;
+  background: #075c66;
+  border-color: #075c66;
   color: #ffffff;
 }
 

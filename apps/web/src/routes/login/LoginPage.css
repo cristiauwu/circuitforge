@@ -6,12 +6,12 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background-color: #eef4f8;
+  background-color: #edf1f2;
   background-image:
-    linear-gradient(to right, rgba(189, 216, 233, 0.45) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(189, 216, 233, 0.45) 1px, transparent 1px);
-  background-size: 20px 20px;
-  color: #001d39;
+    radial-gradient(circle at 15% 10%, rgba(255, 255, 255, 0.85), transparent 35%),
+    radial-gradient(circle at 85% 80%, rgba(213, 231, 234, 0.35), transparent 35%),
+    linear-gradient(145deg, #f3f5f5, #e9eff1);
+  color: #174c54;
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   overflow-x: hidden;
 }
@@ -224,19 +224,19 @@
   padding: 2px 0;
   font-size: 14px;
   font-weight: 500;
-  color: #0a4174;
+  color: #075c66;
   cursor: pointer;
   text-decoration: none;
   transition: color 140ms ease;
 }
 
 .cf-link-btn:hover {
-  color: #001d39;
+  color: #174c54;
   text-decoration: underline;
 }
 
 .cf-link-btn:focus-visible {
-  outline: 2px solid #7bbde8;
+  outline: 3px solid rgba(85, 181, 183, 0.65);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -244,31 +244,32 @@
 .cf-submit-btn {
   width: 100%;
   padding: 12px 16px;
-  border-radius: 12px;
+  border-radius: 18px;
   border: none;
-  background: #0a4174;
+  background: #55b5b7;
   color: #ffffff;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(0, 29, 57, 0.18);
+  box-shadow: 6px 6px 14px rgba(155, 169, 175, 0.25), -4px -4px 10px rgba(255, 255, 255, 0.9);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   transition:
-    background-color 140ms ease,
-    transform 120ms ease;
+    background-color 180ms ease,
+    transform 180ms ease;
 }
 
 .cf-submit-btn:hover:not(:disabled) {
-  background: #001d39;
+  background: #075c66;
+  transform: translateY(-1px);
 }
 
 .cf-submit-btn:active:not(:disabled) {
-  background: #001d39;
-  transform: scale(0.99);
+  background: #075c66;
+  transform: scale(0.97);
 }
 
 .cf-submit-btn:disabled {
@@ -277,12 +278,12 @@
 }
 
 .cf-submit-btn.is-success {
-  background: #4e8ea2;
+  background: #075c66;
 }
 
 .cf-submit-btn:focus-visible {
-  outline: 2px solid #7bbde8;
-  outline-offset: 2px;
+  outline: 3px solid rgba(85, 181, 183, 0.65);
+  outline-offset: 3px;
 }
 
 .cf-spinner {
@@ -371,7 +372,7 @@
   align-items: flex-start;
   gap: 14px;
   color: #ffffff;
-  background: linear-gradient(150deg, #001d39 0%, #0a4174 58%, #4e8ea2 100%);
+  background: linear-gradient(150deg, #075c66 0%, #55b5b7 100%);
   border-radius: 0 48px 48px 0;
   box-shadow: 0 12px 36px rgba(30, 64, 175, 0.28);
   overflow: hidden;
@@ -385,7 +386,7 @@
 .cf-curtain-panel.is-register-side {
   left: 50%;
   border-radius: 48px 0 0 48px;
-  background: linear-gradient(150deg, #0a4174 0%, #001d39 100%);
+  background: linear-gradient(150deg, #075c66 0%, #174c54 100%);
 }
 
 .cf-curtain-panel.anim-to-register {

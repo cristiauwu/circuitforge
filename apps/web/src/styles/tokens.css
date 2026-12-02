@@ -13,36 +13,36 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 :root {
-  /* ── Superficies Soft UI (Paleta Oceánica CircuitForge) ───────────────── */
-  --cf-bg: #eef4f8;
-  --cf-bg-raised: #e4eef5;
-  --cf-surface: #f7fafc;
-  --cf-surface-alt: #edf4f9;
+  /* ── Superficies Soft UI / Neumorfismo iOS ─────────────────────────────── */
+  --cf-bg: #edf1f2;
+  --cf-bg-raised: #e9eff1;
+  --cf-surface: #f7f8f6;
+  --cf-surface-alt: #edf1f2;
   --cf-surface-raised: #ffffff;
   --cf-paper: #ffffff;
-  --cf-pearl: #eef4f8;
+  --cf-pearl: #edf1f2;
 
   /* Líneas sutiles de la retícula del lienzo */
-  --cf-grid: #d4e3ee;
-  --cf-grid-strong: #bdd8e9;
+  --cf-grid: #d5dde1;
+  --cf-grid-strong: #a8adb3;
 
-  /* ── Tipografía (Oceanic High-Contrast Ink) ────────────────────────────── */
-  --cf-text: #0a4174;
-  --cf-text-strong: #001d39;
-  --cf-text-secondary: #49769f;
-  --cf-text-muted: #49769f;
+  /* ── Tipografía (Turquesa Profundo y Gris Neutro) ──────────────────────── */
+  --cf-text: #174c54;
+  --cf-text-strong: #075c66;
+  --cf-text-secondary: #52565d;
+  --cf-text-muted: #818b91;
 
-  /* ── Acentos (Deep Navy & Ocean Teal) ──────────────────────────────────── */
-  --cf-accent: #0a4174;
-  --cf-accent-hover: #001d39;
+  /* ── Acentos (Turquesa & Verde Petróleo) ───────────────────────────────── */
+  --cf-accent: #55b5b7;
+  --cf-accent-hover: #075c66;
   --cf-on-accent: #ffffff;
-  --cf-accent-subtle: #bdd8e9;
-  --cf-accent-ocean: #4e8ea2;
-  --cf-accent-sky: #7bbde8;
-  --cf-accent-warm: #4e8ea2;
+  --cf-accent-subtle: #a4dedc;
+  --cf-accent-ocean: #55b5b7;
+  --cf-accent-sky: #a4dedc;
+  --cf-accent-warm: #55b5b7;
 
   /* ── Indicadores y Señal ─────────────────────────────────────────────── */
-  --cf-signal: #4e8ea2;
+  --cf-signal: #55b5b7;
   --cf-success: #10b981;
   --cf-warning: #f59e0b;
   --cf-error: #ef4444;
@@ -67,23 +67,23 @@
   --cf-glass-blur: 24px;
   --cf-glass-blur-nav: 24px;
   --cf-glass-sat: 180%;
-  --cf-hairline: rgba(0, 29, 57, 0.09);
-  --cf-hairline-strong: rgba(10, 65, 116, 0.18);
-  --cf-fill: rgba(247, 250, 252, 0.92);
-  --cf-fill-deep: rgba(255, 255, 255, 0.96);
-  --cf-scrim: rgba(0, 29, 57, 0.35);
-  --cf-fill-dim: rgba(189, 216, 233, 0.45);
+  --cf-hairline: rgba(255, 255, 255, 0.9);
+  --cf-hairline-strong: rgba(155, 169, 175, 0.35);
+  --cf-fill: rgba(247, 248, 246, 0.92);
+  --cf-fill-deep: rgba(247, 248, 246, 0.98);
+  --cf-scrim: rgba(7, 92, 102, 0.28);
+  --cf-fill-dim: rgba(213, 221, 225, 0.55);
   --cf-fill-strong: #ffffff;
   --cf-border-hairline: 1px solid var(--cf-hairline);
   --cf-border-panel: 1px solid var(--cf-hairline);
-  --cf-border-focus: 2px solid var(--cf-accent-sky, #7bbde8);
+  --cf-border-focus: 3px solid rgba(85, 181, 183, 0.65);
 
-  /* ── Sombras Soft UI / Apple HIG ──────────────────────────────────────── */
-  --cf-shadow-card: 1px 2px 5px rgba(0, 29, 57, 0.04), 3px 8px 24px -2px rgba(0, 29, 57, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --cf-shadow-elevated: 2px 4px 10px rgba(0, 29, 57, 0.05), 5px 16px 36px -4px rgba(0, 29, 57, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --cf-shadow-pill: 0 4px 14px rgba(10, 65, 116, 0.24);
-  --cf-shadow-dock: 1px 3px 8px rgba(0, 29, 57, 0.04), 4px 14px 32px -4px rgba(0, 29, 57, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-  --cf-shadow-tray: 2px 4px 12px rgba(0, 29, 57, 0.04), 6px 20px 48px -6px rgba(0, 29, 57, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  /* ── Sombras Soft UI / Neumorfismo + Coherencia Óptica ─────────────────── */
+  --cf-shadow-card: 1px 2px 5px rgba(155, 169, 175, 0.14), 6px 8px 18px rgba(155, 169, 175, 0.22), -6px -6px 16px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --cf-shadow-elevated: 2px 4px 10px rgba(155, 169, 175, 0.16), 9px 9px 20px rgba(155, 169, 175, 0.25), -9px -9px 20px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --cf-shadow-pill: 0 6px 16px rgba(85, 181, 183, 0.28);
+  --cf-shadow-dock: 1px 3px 8px rgba(155, 169, 175, 0.16), 6px 8px 20px rgba(155, 169, 175, 0.24), -6px -6px 16px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --cf-shadow-tray: 2px 4px 12px rgba(155, 169, 175, 0.18), 9px 12px 28px rgba(155, 169, 175, 0.25), -8px -8px 20px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 
   /* ── Tipografía (Sistema iOS) ─────────────────────────────────────────── */
   --cf-font-ui: "Manrope", system-ui, -apple-system, sans-serif;
