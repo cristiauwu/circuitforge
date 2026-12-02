@@ -19,7 +19,6 @@ import { useNexoSession } from '@/features/nexo/session'
 import { formatComponentName, formatPinLabel } from '@/features/nexo/spanishLabels'
 import { isEditableType } from '@/features/nexo/capabilities'
 import { CATALOG, CATEGORIES, CATEGORY_LABELS, type CatalogFixture } from '@/lib/fixtures/components'
-import { EditorOutliner } from './EditorOutliner'
 
 export interface EditorCatalogDrawerProps {
   catalogOpen: boolean
@@ -70,9 +69,9 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
   onCatalogDragEnd,
   windowWidth,
   project,
-  selectedId,
-  onSelectComponent,
-  onFocusComponent,
+  selectedId: _selectedId,
+  onSelectComponent: _onSelectComponent,
+  onFocusComponent: _onFocusComponent,
   activeTab: controlledTab,
   onTabChange,
   selected = null,
@@ -243,12 +242,9 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
               )}
             </div>
           ) : (
-            <EditorOutliner
-              project={project ?? null}
-              selectedId={selectedId ?? null}
-              onSelectComponent={(id) => onSelectComponent?.(id)}
-              onFocusComponent={(id) => onFocusComponent?.(id)}
-            />
+            <div style={{ padding: '16px 8px', textAlign: 'center', color: 'var(--cf-ink-muted, #64748b)', fontSize: '12.5px', lineHeight: 1.5 }}>
+              Selecciona una pieza en el lienzo 3D o en <strong>Resumen</strong> para configurar sus parámetros.
+            </div>
           )}
         </div>
       ) : (

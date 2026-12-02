@@ -51,11 +51,6 @@ const ShortcutsModal = lazy(() =>
     default: m.ShortcutsModal,
   })),
 )
-const TelemetryDashboardTray = lazy(() =>
-  import('@/features/editor/components/TelemetryDashboardTray').then((m) => ({
-    default: m.TelemetryDashboardTray,
-  })),
-)
 const ExportModal = lazy(() =>
   import('@/features/editor/components/ExportModal').then((m) => ({
     default: m.ExportModal,
@@ -1152,24 +1147,6 @@ export function EditorPage() {
           />
         </Suspense>
       </div>
-
-      {!zenMode && diagnosticsOpen && (
-        <Suspense fallback={null}>
-          <TelemetryDashboardTray
-            open={diagnosticsOpen}
-            onToggle={() => {
-              useNexoSession.getState().continueWork()
-              setDiagnosticsOpen(!diagnosticsOpen)
-            }}
-            project={project ?? null}
-            wiringError={snapshot?.wiring.error}
-            onSelectComponent={(id) => {
-              controllerRef.current?.select(id)
-              sceneRef.current?.locateProject(id)
-            }}
-          />
-        </Suspense>
-      )}
 
       {!zenMode && (
         <EditorStatusBar

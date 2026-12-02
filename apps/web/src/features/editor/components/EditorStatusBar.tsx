@@ -1,6 +1,5 @@
 import type React from 'react'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
-import { IconChevron, IconTelemetryPulse } from '@/ui/TechnicalIcons'
 import type { CadTool } from './EditorToolRail'
 
 export interface EditorStatusBarProps {
@@ -11,8 +10,8 @@ export interface EditorStatusBarProps {
   ercViolationsCount: number
   hasErcError: boolean
   ercOpen?: boolean
-  bottomDockOpen: boolean
-  onToggleBottomDock: () => void
+  bottomDockOpen?: boolean
+  onToggleBottomDock?: () => void
   onToggleDiagnostics: () => void
 }
 
@@ -24,8 +23,6 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
   ercViolationsCount,
   hasErcError,
   ercOpen = false,
-  bottomDockOpen,
-  onToggleBottomDock,
   onToggleDiagnostics,
 }) => {
   const isRunning = useSimulationStore((s) => s.isRunning)
@@ -38,7 +35,7 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
   if (hasPendingWire) {
     hint = 'Cable activo: haz clic en el terminal destino o pulsa Esc para cancelar'
   } else if (activeTool === 'probe') {
-    hint = 'Modo Sonda: selecciona un componente o abre Telemetría (Ctrl+J) para inspeccionar V/I/P'
+    hint = 'Modo Sonda: selecciona un componente o abre ERC para inspeccionar conexiones y voltajes'
   } else if (selectedId) {
     hint = `${selectedLabel ?? selectedId} seleccionado · R rotar · F encuadrar · Supr eliminar`
   }
@@ -72,21 +69,6 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
       </div>
 
       <p className="cf-status-hint">{hint}</p>
-
-      <button
-        type="button"
-        className={`nx-button nx-button-secondary cf-status-toggle${bottomDockOpen ? ' is-open' : ''}`}
-        onClick={onToggleBottomDock}
-        aria-expanded={bottomDockOpen}
-        aria-controls="telemetry-tray"
-        title="Alternar panel de Telemetría (Ctrl+J)"
-      >
-        <IconTelemetryPulse size={14} />
-        <span>Telemetría</span>
-        {isRunning && !bottomDockOpen && <span className="cf-status-live-dot" aria-hidden="true" />}
-        <kbd className="cf-kbd">Ctrl+J</kbd>
-        <IconChevron size={12} up={!bottomDockOpen} />
-      </button>
     </footer>
   )
 }

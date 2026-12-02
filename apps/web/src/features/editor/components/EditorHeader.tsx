@@ -136,8 +136,8 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   onToggleDiagnostics,
   ercViolationsCount,
   hasErcError,
-  leftDockOpen,
-  onToggleLeftDock,
+  leftDockOpen: _leftDockOpen,
+  onToggleLeftDock: _onToggleLeftDock,
   onOpenCommandPalette,
   onUndo,
   onRedo,
@@ -238,19 +238,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
           ercViolationsCount={ercViolationsCount}
           hasErcError={hasErcError}
         />
-
-        {onToggleLeftDock && (
-          <button
-            type="button"
-            className="nx-button"
-            data-active={leftDockOpen}
-            onClick={onToggleLeftDock}
-            aria-expanded={leftDockOpen}
-            title="Alternar dock izquierdo ([)"
-          >
-            Catálogo
-          </button>
-        )}
 
         <div className="cf-settings-wrap" ref={settingsRef}>
           <button

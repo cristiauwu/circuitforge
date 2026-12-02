@@ -3,6 +3,7 @@ import {
   COMPONENT_INDEX,
   type Component,
   type PinEndpoint,
+  type PinType,
   type Project,
 } from '@circuitforge/netlist'
 import { type FC, memo, type RefObject, useEffect, useMemo, useState } from 'react'
@@ -10,8 +11,8 @@ import type { ProjectController } from '@/features/nexo/projectController'
 import { useNexoSession } from '@/features/nexo/session'
 import {
   formatComponentName,
+  formatEndpointLabel,
   formatPinLabel,
-  formatPinTypeLabel,
 } from '@/features/nexo/spanishLabels'
 import { CATALOG_INDEX, CATEGORY_LABELS, type CatalogFixture } from '@/lib/fixtures/components'
 import './EditorInspectorDrawer.css'
@@ -73,6 +74,18 @@ function extractSerialOutputs(code: string): string[] {
   return matches.slice(0, 6).map((m) => m[1]?.replaceAll('"', '').trim() || 'OK')
 }
 
+function describePinRole(type: PinType, pinId: string): string {
+  if (pinId === 'positive') return 'Entrega energía positiva (+V) al circuito'
+  if (pinId === 'negative' || pinId === 'gnd' || type === 'gnd') return 'Referencia negativa / tierra (0 V)'
+  if (pinId === 'anode') return 'Entrada positiva (+) del diodo o LED'
+  if (pinId === 'cathode') return 'Salida (−) hacia resistencia o tierra'
+  if (type === 'power') return 'Suministra alimentación positiva'
+  if (type === 'passive') return 'Permite el paso de corriente en la rama'
+  if (type === 'analog') return 'Lee o entrega señal analógica variable'
+  if (type === 'pwm') return 'Señal modulada (PWM) para brillo o motor'
+  return 'Entrada o salida de señal digital'
+}
+
 function findPinConnection(
   project: Project | null,
   componentId: string,
@@ -87,11 +100,11 @@ function findPinConnection(
   if (wire) {
     const other =
       wire.from.componentId === componentId && wire.from.pinId === pinId ? wire.to : wire.from
-    return `${other.componentId}.${other.pinId}`
+    return formatEndpointLabel(project, other)
   }
   const comp = project.components.find((c) => c.id === componentId)
   const pin = comp?.pins.find((p) => p.pinId === pinId)
-  return pin?.netId ? `Red ${pin.netId}` : 'Libre'
+  return pin?.netId ? `Conectado en red ${pin.netId}` : 'Sin conexión'
 }
 
 const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
@@ -332,15 +345,17 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
                           type="button"
                           className={`cf-insp-pin-pill${isPending ? ' is-pending' : ''}`}
                           onClick={() => onPin({ componentId: comp.id, pinId: pin.pinId })}
-                          title={`Cablear ${comp.id}.${pin.pinId}`}
+                          title={`Cablear ${formatComponentName(comp)} · ${formatPinLabel(pin.pinId)}`}
                         >
                           <span className={`cf-insp-dot${dotClass}`} aria-hidden="true" />
-                          <span>{pinTargets.length > 1 ? `${comp.id}.${pin.pinId}` : pin.pinId}</span>
+                          <span>
+                            {pinTargets.length > 1
+                              ? `${comp.id} · ${formatPinLabel(pin.pinId)}`
+                              : formatPinLabel(pin.pinId)}
+                          </span>
                         </button>
                         <span>{findPinConnection(project, comp.id, pin.pinId)}</span>
-                        <span>
-                          {formatPinLabel(pin.pinId)} ({formatPinTypeLabel(pin.type)})
-                        </span>
+                        <span>{describePinRole(pin.type, pin.pinId)}</span>
                       </div>
                     )
                   }),

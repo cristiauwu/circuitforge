@@ -3,6 +3,7 @@ import type { Violation } from '@circuitforge/validation'
 import type React from 'react'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { formatComponentName } from '@/features/nexo/spanishLabels'
+import { useSimulationStore } from '@/features/simulation/useSimulationStore'
 import {
   IconErrorOctagon,
   IconLocateTarget,
@@ -75,6 +76,11 @@ const ErcOverlayPanelComponent: React.FC<ErcOverlayPanelProps> = ({
       })
     }
   }, [open, triggerRef])
+
+  const isSimRunning = useSimulationStore((s) => s.isRunning)
+  const simError = useSimulationStore((s) => s.error)
+  const metrics = useSimulationStore((s) => s.metrics)
+  const liveMetrics = isSimRunning && !simError
 
   const { errors, warnings, ordered } = useMemo(() => {
     const errs = violations.filter((v) => v.severity === 'error')
@@ -194,6 +200,47 @@ const ErcOverlayPanelComponent: React.FC<ErcOverlayPanelProps> = ({
         </div>
 
         <div className="cf-erc-body">
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+              gap: '8px',
+              marginBottom: '12px',
+              padding: '10px 12px',
+              borderRadius: '10px',
+              background: '#f8fafc',
+              border: '1px solid rgba(15, 23, 42, 0.08)',
+              fontSize: '12px',
+            }}
+          >
+            <div>
+              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+                VOLTAJE
+              </small>
+              <strong>{(liveMetrics ? metrics.mainVoltage : 0).toFixed(2)} V</strong>
+            </div>
+            <div>
+              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+                CORRIENTE
+              </small>
+              <strong>{(liveMetrics ? metrics.totalCurrentA * 1000 : 0).toFixed(2)} mA</strong>
+            </div>
+            <div>
+              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+                POTENCIA
+              </small>
+              <strong>{(liveMetrics ? metrics.totalPowerW * 1000 : 0).toFixed(2)} mW</strong>
+            </div>
+            <div>
+              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+                CONEXIONES
+              </small>
+              <strong>
+                {(project?.wires ?? []).length} cables · {project?.nets.length ?? 0} redes
+              </strong>
+            </div>
+          </div>
+
           {violations.length === 0 ? (
             <div className="cf-erc-empty" role="status">
               <span className="cf-erc-empty-icon">
