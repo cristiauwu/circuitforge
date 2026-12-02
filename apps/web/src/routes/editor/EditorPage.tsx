@@ -646,8 +646,6 @@ export function EditorPage() {
         onToggleLeftDock={() => setCatalogOpen((prev) => !prev)}
         toolsOpen={toolsOpen}
         onToggleTools={(trigger) => toggleDrawer('tools', trigger)}
-        zenMode={zenMode}
-        onToggleZen={() => setZenMode((prev) => !prev)}
         onOpenCommandPalette={() => setCommandPaletteOpen(true)}
         onUndo={() => {
           useNexoSession.getState().continueWork()

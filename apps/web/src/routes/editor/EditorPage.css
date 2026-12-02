@@ -1302,21 +1302,12 @@
   background-size: 24px 24px, 100% 100%;
 }
 
-.nexo-app-editor .cf-cad-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 8px;
-  background: var(--cf-surface-alt);
-  border: 1px solid var(--cf-hairline);
+.nexo-app-editor .cf-cad-header .nx-project-info {
+  padding-left: 2px;
 }
 
-.nexo-app-editor .cf-cad-header .nx-project-info {
-  border-left: 1px solid var(--cf-hairline);
-  padding-left: 10px;
+.cf-settings-wrap {
+  position: relative;
 }
 
 .nexo-app-editor .cf-cad-header .cf-inline-rename,

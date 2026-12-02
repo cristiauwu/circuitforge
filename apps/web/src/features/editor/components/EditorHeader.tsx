@@ -5,9 +5,12 @@
  * los controles de simulación MNA, el badge de reglas ERC y los disparadores de herramientas.
  */
 
-import React, { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl'
+
+const EditorSettingsMenu = lazy(() =>
+  import('./EditorSettingsMenu').then((m) => ({ default: m.EditorSettingsMenu })),
+)
 
 export interface EditorHeaderProps {
   projectName: string
@@ -31,8 +34,6 @@ export interface EditorHeaderProps {
   onToggleLeftDock?: (() => void) | undefined
   toolsOpen: boolean
   onToggleTools: (trigger: HTMLButtonElement) => void
-  zenMode?: boolean | undefined
-  onToggleZen?: (() => void) | undefined
   onOpenCommandPalette?: (() => void) | undefined
   onUndo: () => void
   onRedo: () => void
@@ -147,8 +148,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   onToggleLeftDock,
   toolsOpen,
   onToggleTools,
-  zenMode,
-  onToggleZen,
   onOpenCommandPalette,
   onUndo,
   onRedo,
@@ -158,6 +157,21 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   onCancelWiring,
   toolsTriggerRef,
 }) => {
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [accountOpen, setAccountOpen] = useState(false)
+  const settingsRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!settingsOpen) return
+    const onPointerDown = (e: MouseEvent) => {
+      if (settingsRef.current && !settingsRef.current.contains(e.target as Node)) {
+        setSettingsOpen(false)
+      }
+    }
+    window.addEventListener('mousedown', onPointerDown)
+    return () => window.removeEventListener('mousedown', onPointerDown)
+  }, [settingsOpen])
+
   const viewOptions: readonly SegmentedOption<'mount' | 'code' | 'split'>[] = [
     {
       value: 'mount',
@@ -199,13 +213,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   return (
     <header className="nx-header cf-cad-header">
       <div className="nx-brand">
-        <Link to="/dashboard" className="nx-logo cf-cad-logo" title="Ir al Dashboard">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-            <rect x="3" y="3" width="14" height="14" rx="3" />
-            <path d="M7 10h6M10 7v6" />
-          </svg>
-          <span>CF</span>
-        </Link>
         <div className="nx-project-info">
           <ProjectTitleEditor projectName={projectName} onRenameProject={onRenameProject} />
         </div>
@@ -328,18 +335,35 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
           Inspector
         </button>
 
-        {onToggleZen && (
+        <div className="cf-settings-wrap" ref={settingsRef}>
           <button
             type="button"
-            className="nx-button nx-button-ghost"
-            data-active={zenMode}
-            onClick={onToggleZen}
-            aria-pressed={zenMode}
-            title="Modo Zen (Ctrl+\\)"
+            className="nx-button nx-button-secondary cf-icon-btn cf-settings-trigger"
+            data-active={settingsOpen}
+            onClick={() => setSettingsOpen((prev) => !prev)}
+            aria-label="Configuración"
+            aria-haspopup="menu"
+            aria-expanded={settingsOpen}
+            title="Configuración y cuenta"
           >
-            Zen
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+              <circle cx="10" cy="10" r="2.75" />
+              <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" strokeLinecap="round" />
+            </svg>
           </button>
-        )}
+
+          {(settingsOpen || accountOpen) && (
+            <Suspense fallback={null}>
+              <EditorSettingsMenu
+                settingsOpen={settingsOpen}
+                accountOpen={accountOpen}
+                onCloseMenu={() => setSettingsOpen(false)}
+                onOpenAccount={() => setAccountOpen(true)}
+                onCloseAccount={() => setAccountOpen(false)}
+              />
+            </Suspense>
+          )}
+        </div>
       </div>
     </header>
   )

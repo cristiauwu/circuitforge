@@ -182,9 +182,9 @@ export async function logoutSession(): Promise<void> {
 }
 
 export function resolveSafeNextPath(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/editor'
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return '/laboratorio'
   if (raw === '/' || raw.startsWith('/login') || raw.startsWith('/registro') || raw.startsWith('/register')) {
-    return '/editor'
+    return '/laboratorio'
   }
   return raw
 }
