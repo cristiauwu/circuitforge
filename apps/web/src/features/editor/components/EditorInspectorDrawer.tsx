@@ -129,6 +129,7 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   const [expandedPane, setExpandedPane] = useState<'none' | 'top' | 'try'>('none')
   const [activeSpecCompId, setActiveSpecCompId] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
+  const [codeWarning, setCodeWarning] = useState<string | null>(null)
   const [serialVisible, setSerialVisible] = useState(false)
   const [serialPhase, setSerialPhase] = useState<'idle' | 'uploading' | 'running'>('idle')
   const [serialLines, setSerialLines] = useState<string[]>([])
@@ -461,7 +462,16 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
               <button
                 type="button"
                 className={`cf-play-orange${isSimRunning ? ' is-running' : ''}`}
-                onClick={onToggleSim}
+                onClick={() => {
+                  if (!isSimRunning && !code.trim()) {
+                    const msg = 'Falta código para compilación. Escribe un sketch antes de ejecutar.'
+                    setCodeWarning(msg)
+                    setMessage(msg)
+                    return
+                  }
+                  setCodeWarning(null)
+                  onToggleSim()
+                }}
                 aria-pressed={isSimRunning}
                 aria-label={isSimRunning ? 'Detener programa' : 'Cargar y ejecutar en ESP32'}
                 title={isSimRunning ? 'Detener (F5)' : 'Cargar código y ejecutar (F5)'}
@@ -471,6 +481,12 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
             )}
           </div>
         </div>
+
+        {codeWarning && (
+          <div className="cf-insp-code-alert" role="alert">
+            {codeWarning}
+          </div>
+        )}
 
         <div className="cf-insp-code-wrap">
           <pre className="cf-insp-lines" aria-hidden="true" style={{ margin: 0 }}>
@@ -482,6 +498,7 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
             value={code}
             onChange={(e) => {
               useNexoSession.getState().continueWork()
+              if (codeWarning && e.target.value.trim()) setCodeWarning(null)
               setCode(e.target.value)
             }}
             spellCheck={false}

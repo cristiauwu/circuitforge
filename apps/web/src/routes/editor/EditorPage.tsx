@@ -418,15 +418,7 @@ export function EditorPage() {
       }
       if (event.key === 'F5') {
         event.preventDefault()
-        useNexoSession.getState().continueWork()
-        const activeProject = useEditorStore.getState().project
-        setErcOpen(false)
-        if (!useSimulationStore.getState().isRunning) {
-          if (activeProject) toggleSimulation(activeProject)
-          setSimOpen(true)
-        } else {
-          setSimOpen((prev) => !prev)
-        }
+        handleToggleSim()
         return
       }
       if (mod && event.key.toLowerCase() === 'j') {
@@ -604,14 +596,14 @@ export function EditorPage() {
 
   const handleToggleSim = useCallback(() => {
     useNexoSession.getState().continueWork()
-    simTriggerRef.current = document.activeElement as HTMLElement | null
     setErcOpen(false)
-    if (!isSimRunning) {
-      if (project) toggleSimulation(project)
-      setSimOpen(true)
-    } else {
-      setSimOpen((prev) => !prev)
+    setSimOpen(false)
+    const currentCode = useNexoSession.getState().code
+    if (!isSimRunning && !currentCode.trim()) {
+      setMessage('Falta código para compilación. Escribe un sketch en Probar componentes.')
+      return
     }
+    if (project) toggleSimulation(project)
   }, [isSimRunning, project, toggleSimulation])
 
   return (
@@ -1208,16 +1200,7 @@ export function EditorPage() {
             onClose={() => setCommandPaletteOpen(false)}
             onAddComponent={addPiece}
             onLoadTemplate={loadTemplateById}
-            onToggleSim={() => {
-              useNexoSession.getState().continueWork()
-              setErcOpen(false)
-              if (!isSimRunning) {
-                if (project) toggleSimulation(project)
-                setSimOpen(true)
-              } else {
-                setSimOpen((prev) => !prev)
-              }
-            }}
+            onToggleSim={handleToggleSim}
             onSetView={(newView) => {
               useNexoSession.getState().continueWork()
               setView(newView)
