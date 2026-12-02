@@ -42,7 +42,7 @@ interface ProjectLayerOptions {
   onDragPreview: (position: { x: number; y: number }) => void
   onDragCommit: () => void
   onDragCancel: () => void
-  onPinHover?: ((endpoint: PinEndpoint | null) => void) | undefined
+  onPinHover?: ((endpoint: PinEndpoint | null, screenPos?: { x: number; y: number } | null) => void) | undefined
   onUpdateParameter?: ((componentId: string, key: string, value: ParamValue) => void) | undefined
   onAutoMount?: ((componentId: string, target: MountTarget) => void) | undefined
 }
@@ -1001,6 +1001,17 @@ export function createProjectLayer(options: ProjectLayerOptions): ProjectLayer {
 
   function applyLedSimulation(result: SolverResult | null) {
     for (const [id, entry] of models) {
+      if (entry.typeId === 'buzzer') {
+        const currentA = result ? Math.abs(result.currents[id] ?? 0) : 0
+        const isActive = currentA > 0.001
+        entry.model.group.traverse((child) => {
+          if (child instanceof THREE.Mesh && child.material instanceof THREE.MeshStandardMaterial) {
+            child.material.emissive.set(isActive ? '#55b5b7' : '#000000')
+            child.material.emissiveIntensity = isActive ? 0.55 : 0
+          }
+        })
+        continue
+      }
       if (entry.typeId !== 'led') continue
       const currentIf = result ? Math.abs(result.currents[`${id}_vd`] ?? 0) : 0
       const isLit = currentIf > 0.0001
@@ -1079,7 +1090,13 @@ export function createProjectLayer(options: ProjectLayerOptions): ProjectLayer {
       snapRingMaterial.color.set('#38bdf8')
     }
     setCanvasCursor('crosshair')
-    options.onPinHover?.(pin)
+    const projected = pinPos.clone().project(camera)
+    const rect = canvas.getBoundingClientRect()
+    const screenPos = {
+      x: rect.left + ((projected.x + 1) / 2) * rect.width,
+      y: rect.top + ((-projected.y + 1) / 2) * rect.height,
+    }
+    options.onPinHover?.(pin, screenPos)
     invalidate()
     return true
   }

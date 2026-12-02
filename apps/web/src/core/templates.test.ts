@@ -20,7 +20,7 @@ const TEST_CATALOG: Catalog = new Map(
 )
 
 describe('CIRCUIT_TEMPLATES', () => {
-  it('provides the single ESP32 + Protoboard + LED + Buzzer presentation template with valid ERC, DC and C++ code', () => {
+  it('provides the single ESP32 + Protoboard + Button + LED + Buzzer presentation template with valid ERC, DC and C++ code', () => {
     expect(CIRCUIT_TEMPLATES).toHaveLength(1)
 
     const template = findCircuitTemplate('esp32-protoboard-led-buzzer')
@@ -28,14 +28,17 @@ describe('CIRCUIT_TEMPLATES', () => {
     if (!template) return
 
     const typeIds = template.project.components.map((c) => c.typeId)
-    expect(typeIds).toEqual(expect.arrayContaining(['esp32', 'breadboard', 'resistor', 'led', 'buzzer']))
+    expect(typeIds).toEqual(
+      expect.arrayContaining(['esp32', 'breadboard', 'pushbutton', 'resistor', 'led', 'buzzer']),
+    )
     expect((template.project.mounts ?? []).length).toBe(2)
-    expect((template.project.wires ?? []).length).toBe(5)
+    expect((template.project.wires ?? []).length).toBe(7)
 
     expect(template.code).toContain('void setup()')
     expect(template.code).toContain('void loop()')
-    expect(template.code).toContain('LED_PIN')
-    expect(template.code).toContain('BUZZER_PIN')
+    expect(template.code).toContain('BUTTON_PIN = 18')
+    expect(template.code).toContain('LED_PIN = 23')
+    expect(template.code).toContain('BUZZER_PIN = 19')
 
     const violations = validateCircuit(template.project, TEST_CATALOG)
     const errors = violations.filter((v) => v.severity === 'error')

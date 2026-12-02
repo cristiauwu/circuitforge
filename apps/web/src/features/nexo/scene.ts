@@ -19,7 +19,7 @@ export interface ProjectSceneActions {
   onDragPreview(position: { x: number; y: number }): void
   onDragCommit(): void
   onDragCancel(): void
-  onPinHover?(endpoint: PinEndpoint | null): void
+  onPinHover?(endpoint: PinEndpoint | null, screenPos?: { x: number; y: number } | null): void
   onUpdateParameter?(componentId: string, key: string, value: ParamValue): void
   onAutoMount?(componentId: string, target: MountTarget): void
 }

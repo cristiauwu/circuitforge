@@ -86,6 +86,11 @@ const ProbeCalloutHUD = lazy(() =>
     default: m.ProbeCalloutHUD,
   })),
 )
+const PinTooltip = lazy(() =>
+  import('@/features/editor/components/PinTooltip').then((m) => ({
+    default: m.PinTooltip,
+  })),
+)
 const WiringGuideOverlay = lazy(() =>
   import('@/features/editor/components/WiringGuideOverlay').then((m) => ({
     default: m.WiringGuideOverlay,
@@ -137,6 +142,7 @@ export function EditorPage() {
   const toolsTriggerRef = useRef<HTMLButtonElement | null>(null)
   const location = useLocation()
   const [hoveredPin, setHoveredPin] = useState<PinEndpoint | null>(null)
+  const [hoveredPinScreen, setHoveredPinScreen] = useState<{ x: number; y: number } | null>(null)
 
   const closeDrawer = useCallback((drawer: 'catalog' | 'tools', restoreFocus = true) => {
     const panel = drawer === 'catalog' ? catalogRef.current : toolsRef.current
@@ -572,7 +578,10 @@ export function EditorPage() {
       onDragPreview: (pos) => controllerRef.current?.previewDrag(pos),
       onDragCommit: () => controllerRef.current?.commitDrag(),
       onDragCancel: () => controllerRef.current?.cancelDrag(),
-      onPinHover: (endpoint) => setHoveredPin(endpoint),
+      onPinHover: (endpoint, screenPos) => {
+        setHoveredPin(endpoint)
+        setHoveredPinScreen(endpoint ? (screenPos ?? null) : null)
+      },
       onUpdateParameter: (componentId, key, value) => {
         controllerRef.current?.updateParameter(componentId, key, value)
       },
@@ -604,7 +613,7 @@ export function EditorPage() {
       setMessage('Falta código para compilación. Escribe un sketch en Probar componentes.')
       return
     }
-    if (project) toggleSimulation(project)
+    if (project) toggleSimulation(project, currentCode)
   }, [isSimRunning, project, toggleSimulation])
 
   return (
@@ -936,6 +945,17 @@ export function EditorPage() {
                 </Suspense>
               )}
 
+              {hoveredPin && hoveredPinScreen && (
+                <Suspense fallback={null}>
+                  <PinTooltip
+                    project={project ?? null}
+                    hoveredPin={hoveredPin}
+                    screenPos={hoveredPinScreen}
+                    pendingWiring={snapshot?.wiring.pending ?? null}
+                  />
+                </Suspense>
+              )}
+
               {pendingPlacement && (
                 <div className="cf-placement-hud" role="status" aria-live="polite">
                   <span
@@ -1190,7 +1210,7 @@ export function EditorPage() {
             }}
             onToggleSimulation={() => {
               useNexoSession.getState().continueWork()
-              if (project) toggleSimulation(project)
+              if (project) toggleSimulation(project, useNexoSession.getState().code)
             }}
             triggerRef={simTriggerRef}
           />

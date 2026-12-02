@@ -32,6 +32,20 @@ export {
   resolveMountPreview,
   validateMount,
 } from './mounting.js'
+export type {
+  BoardPinoutSpec,
+  McuPinDirection,
+  McuPinKind,
+  MicrocontrollerPin,
+  PinVoltageRange,
+} from './pinouts.js'
+export {
+  ARDUINO_UNO_PINOUT,
+  ESP32_DEVKIT_PINOUT,
+  getBoardPinout,
+  getMcuPinSpec,
+  resolveMcuPinIdByGpio,
+} from './pinouts.js'
 export type { ImportProjectResult } from './importProject.js'
 export { parseAndNormalizeProject } from './importProject.js'
 export {

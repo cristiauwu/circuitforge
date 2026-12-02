@@ -140,7 +140,13 @@ function paramNum(comp: Component, key: string, fallback: number): number {
 
 // ─── Circuit extraction ───────────────────────────────────────────────
 
-function extractElements(project: Project, pinNet: Map<string, string>): Element[] {
+function extractElements(
+  project: Project,
+  pinNet: Map<string, string>,
+  groundNode?: string | null,
+  mcuPinDrives?: Readonly<Record<string, McuPinDrive>>,
+  offLeds?: ReadonlySet<string>,
+): Element[] {
   const elements: Element[] = []
 
   for (const comp of project.components) {
@@ -343,13 +349,23 @@ function extractElements(project: Project, pinNet: Map<string, string>): Element
 
       // ── LED: simplified model as 0.7V drop + small series R ──
       case 'led': {
-        elements.push({
-          kind: 'vsource',
-          id: `${comp.id}_vd`,
-          nodePos: nodeOf(pinNet, comp.id, 'anode'),
-          nodeNeg: nodeOf(pinNet, comp.id, 'cathode'),
-          voltage: 2.0, // typical forward voltage
-        })
+        if (offLeds?.has(comp.id)) {
+          elements.push({
+            kind: 'resistor',
+            id: comp.id,
+            nodeA: nodeOf(pinNet, comp.id, 'anode'),
+            nodeB: nodeOf(pinNet, comp.id, 'cathode'),
+            resistance: 1e9,
+          })
+        } else {
+          elements.push({
+            kind: 'vsource',
+            id: `${comp.id}_vd`,
+            nodePos: nodeOf(pinNet, comp.id, 'anode'),
+            nodeNeg: nodeOf(pinNet, comp.id, 'cathode'),
+            voltage: 2.0, // typical forward voltage
+          })
+        }
         break
       }
 
@@ -461,14 +477,44 @@ function extractElements(project: Project, pinNet: Map<string, string>): Element
         break
       }
 
-      // ── MCU power pins: modeled as ideal current sinks ──────
-      case 'arduino_uno': {
-        // Arduino 5V supply → modeled as voltage source when
-        // the solver detects it's a source. For now, skip.
+      // ── Buzzer (active piezo load ~160 Ω) ───────────────────
+      case 'buzzer': {
+        elements.push({
+          kind: 'resistor',
+          id: comp.id,
+          nodeA: nodeOf(pinNet, comp.id, 'positive'),
+          nodeB: nodeOf(pinNet, comp.id, 'negative'),
+          resistance: 160,
+        })
         break
       }
 
+      // ── MCU power & GPIO pins ───────────────────────────────
+      case 'arduino_uno':
       case 'esp32': {
+        if (mcuPinDrives && groundNode) {
+          for (const pin of comp.pins) {
+            const drive = mcuPinDrives[`${comp.id}.${pin.pinId}`]
+            if (!drive || drive.mode === 'INPUT') continue
+            const targetNode = nodeOf(pinNet, comp.id, pin.pinId)
+            const internalNode = `${comp.id}_${pin.pinId}_drv`
+            const seriesR = drive.mode === 'INPUT_PULLUP' ? 45_000 : 40
+            elements.push({
+              kind: 'vsource',
+              id: `${comp.id}_${pin.pinId}_v`,
+              nodePos: internalNode,
+              nodeNeg: groundNode,
+              voltage: drive.voltage,
+            })
+            elements.push({
+              kind: 'resistor',
+              id: `${comp.id}_${pin.pinId}_r`,
+              nodeA: internalNode,
+              nodeB: targetNode,
+              resistance: seriesR,
+            })
+          }
+        }
         break
       }
 
@@ -514,15 +560,36 @@ function findGroundNode(project: Project, pinNet: Map<string, string>): string |
 
 // ─── MNA builder ──────────────────────────────────────────────────────
 
+export interface McuPinDrive {
+  readonly mode: 'OUTPUT' | 'INPUT_PULLUP' | 'INPUT'
+  readonly voltage: number
+}
+
+export interface SolveDCOptions {
+  readonly mcuPinDrives?: Readonly<Record<string, McuPinDrive>>
+}
+
 /**
  * Solve a DC circuit using Modified Nodal Analysis.
  *
  * @param project A CircuitForge Project with components, nets, and wires.
+ * @param options Optional MCU GPIO drive states from firmware execution.
  * @returns The solver result with voltages, currents, and power.
  */
-export function solveDC(project: Project): DCResult {
+export function solveDC(project: Project, options?: SolveDCOptions): DCResult {
   try {
-    return solveDCInternal(project)
+    const first = solveDCInternal(project, options)
+    if (!first.ok) return first
+    const offLeds = new Set<string>()
+    for (const comp of project.components) {
+      if (comp.typeId !== 'led') continue
+      const cur = first.currents[`${comp.id}_vd`]
+      if (typeof cur === 'number' && cur <= 1e-6) {
+        offLeds.add(comp.id)
+      }
+    }
+    if (offLeds.size === 0) return first
+    return solveDCInternal(project, options, offLeds)
   } catch (err) {
     return {
       ok: false,
@@ -531,15 +598,19 @@ export function solveDC(project: Project): DCResult {
   }
 }
 
-function solveDCInternal(project: Project): DCResult {
+function solveDCInternal(
+  project: Project,
+  options?: SolveDCOptions,
+  offLeds?: ReadonlySet<string>,
+): DCResult {
   const pinNet = buildPinNetMap(project)
-  const elements = extractElements(project, pinNet)
+  const groundNode = findGroundNode(project, pinNet)
+  const elements = extractElements(project, pinNet, groundNode, options?.mcuPinDrives, offLeds)
 
   if (elements.length === 0) {
     return { ok: false, error: 'No hay elementos eléctricos en el circuito.' }
   }
 
-  const groundNode = findGroundNode(project, pinNet)
   if (groundNode === null) {
     return { ok: false, error: 'No se encontró un nodo de tierra (GND). Añade un componente Tierra o una fuente DC.' }
   }

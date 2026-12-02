@@ -37,6 +37,7 @@ export {
 export type { Matrix } from './matrix.js'
 export { solve, zeros, zeroVec } from './matrix.js'
 export type { BranchCurrents, DCResult, NodeVoltages, SolverError, SolverResult } from './mna.js'
+export type { McuPinDrive, SolveDCOptions } from './mna.js'
 export { solveDC } from './mna.js'
 export type {
   BenchmarkReport,

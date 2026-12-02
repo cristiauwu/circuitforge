@@ -1,14 +1,10 @@
 /**
- * @circuitforge/web — Cliente asíncrono para el Web Worker de simulación.
- *
- * Despacha tareas de MNA al Web Worker y resuelve la promesa correspondiente.
- * Incluye manejo de errores del worker, timeout y limpieza en terminate() para
- * garantizar que `isSolving` nunca quede colgado.
- * Si el entorno no soporta Workers (e.g. Node/Vitest), ejecuta solveDC de forma síncrona.
+ * @circuitforge/web — Cliente asíncrono para el Web Worker de simulación y co-simulación MCU.
  */
 
 import type { Project } from '@circuitforge/netlist'
 import type { DCResult } from '@circuitforge/solver'
+import { FirmwareCoSimulator, type FirmwareStepOutput } from './runtime/firmwareSimulation'
 import type { SimulationWorkerRequest, SimulationWorkerResponse } from './simulationWorker'
 
 export interface SimulationExecution {
@@ -16,10 +12,15 @@ export interface SimulationExecution {
   durationMs: number
 }
 
+export interface FirmwareSimulationExecution {
+  output: FirmwareStepOutput
+  durationMs: number
+}
+
 const SOLVE_TIMEOUT_MS = 15_000
 
 interface PendingEntry {
-  resolve: (res: SimulationExecution) => void
+  resolve: (res: SimulationWorkerResponse) => void
   timer: ReturnType<typeof setTimeout>
   startedAt: number
 }
@@ -28,6 +29,7 @@ class SimulationClient {
   private worker: Worker | null = null
   private nextId = 1
   private pending = new Map<number, PendingEntry>()
+  private fallbackCoSim = new FirmwareCoSimulator()
 
   constructor() {
     this.initWorker()
@@ -40,12 +42,11 @@ class SimulationClient {
         type: 'module',
       })
       worker.onmessage = (event: MessageEvent<SimulationWorkerResponse>) => {
-        const { id, result, durationMs } = event.data
-        const entry = this.pending.get(id)
+        const entry = this.pending.get(event.data.id)
         if (!entry) return
         clearTimeout(entry.timer)
-        this.pending.delete(id)
-        entry.resolve({ result, durationMs })
+        this.pending.delete(event.data.id)
+        entry.resolve(event.data)
       }
       worker.onerror = (event) => {
         const msg = event.message || 'Error inesperado en el worker de simulación.'
@@ -67,67 +68,90 @@ class SimulationClient {
       clearTimeout(entry.timer)
       this.pending.delete(id)
       entry.resolve({
+        id,
+        type: 'SOLVE_DC_RESULT',
         result: { ok: false, error },
         durationMs: performance.now() - entry.startedAt,
       })
     }
   }
 
-  async solve(project: Project): Promise<SimulationExecution> {
-    if (!this.worker && typeof Worker !== 'undefined') {
-      this.initWorker()
-    }
-
-    if (this.worker) {
-      const id = this.nextId++
+  private dispatch(req: SimulationWorkerRequest): Promise<SimulationWorkerResponse> {
+    return new Promise((resolve) => {
       const startedAt = performance.now()
-      return new Promise<SimulationExecution>((resolve) => {
-        const timer = setTimeout(() => {
-          const entry = this.pending.get(id)
-          if (!entry) return
-          this.pending.delete(id)
-          entry.resolve({
-            result: { ok: false, error: 'La simulación superó el tiempo límite (15 s).' },
-            durationMs: performance.now() - startedAt,
-          })
-        }, SOLVE_TIMEOUT_MS)
+      const timer = setTimeout(() => {
+        const entry = this.pending.get(req.id)
+        if (!entry) return
+        this.pending.delete(req.id)
+        resolve({
+          id: req.id,
+          type: 'SOLVE_DC_RESULT',
+          result: { ok: false, error: 'La simulación superó el tiempo límite (15 s).' },
+          durationMs: performance.now() - startedAt,
+        })
+      }, SOLVE_TIMEOUT_MS)
 
-        this.pending.set(id, { resolve, timer, startedAt })
-        const req: SimulationWorkerRequest = {
-          id,
-          type: 'SOLVE_DC',
-          project,
-        }
-        try {
-          this.worker?.postMessage(req)
-        } catch (err) {
-          clearTimeout(timer)
-          this.pending.delete(id)
-          resolve({
-            result: {
-              ok: false,
-              error: err instanceof Error ? err.message : 'No se pudo enviar el circuito al worker.',
-            },
-            durationMs: performance.now() - startedAt,
-          })
-        }
-      })
+      this.pending.set(req.id, { resolve, timer, startedAt })
+      try {
+        this.worker?.postMessage(req)
+      } catch (err) {
+        clearTimeout(timer)
+        this.pending.delete(req.id)
+        resolve({
+          id: req.id,
+          type: 'SOLVE_DC_RESULT',
+          result: {
+            ok: false,
+            error: err instanceof Error ? err.message : 'No se pudo enviar el circuito al worker.',
+          },
+          durationMs: performance.now() - startedAt,
+        })
+      }
+    })
+  }
+
+  async solve(project: Project): Promise<SimulationExecution> {
+    if (!this.worker && typeof Worker !== 'undefined') this.initWorker()
+    if (this.worker) {
+      const res = await this.dispatch({ id: this.nextId++, type: 'SOLVE_DC', project })
+      if (res.type === 'SOLVE_DC_RESULT') return { result: res.result, durationMs: res.durationMs }
     }
-
-    // Fallback síncrono dinámico para pruebas en Vitest o entornos sin Worker
     const { solveDC } = await import('@circuitforge/solver')
     const t0 = performance.now()
     try {
-      const result = solveDC(project)
-      return { result, durationMs: performance.now() - t0 }
+      return { result: solveDC(project), durationMs: performance.now() - t0 }
     } catch (err) {
       return {
-        result: {
-          ok: false,
-          error: err instanceof Error ? err.message : 'Error inesperado al simular.',
-        },
+        result: { ok: false, error: err instanceof Error ? err.message : 'Error inesperado al simular.' },
         durationMs: performance.now() - t0,
       }
+    }
+  }
+
+  async startFirmware(project: Project, code: string): Promise<FirmwareSimulationExecution> {
+    if (!this.worker && typeof Worker !== 'undefined') this.initWorker()
+    if (this.worker) {
+      const res = await this.dispatch({ id: this.nextId++, type: 'FIRMWARE_START', project, code })
+      if (res.type === 'FIRMWARE_RESULT') return { output: res.output, durationMs: res.durationMs }
+    }
+    const t0 = performance.now()
+    return { output: this.fallbackCoSim.compileAndStart(project, code), durationMs: performance.now() - t0 }
+  }
+
+  async stepFirmware(project: Project): Promise<FirmwareSimulationExecution> {
+    if (this.worker) {
+      const res = await this.dispatch({ id: this.nextId++, type: 'FIRMWARE_STEP', project })
+      if (res.type === 'FIRMWARE_RESULT') return { output: res.output, durationMs: res.durationMs }
+    }
+    const t0 = performance.now()
+    return { output: this.fallbackCoSim.step(project), durationMs: performance.now() - t0 }
+  }
+
+  stopFirmware(): void {
+    if (this.worker) {
+      this.worker.postMessage({ id: this.nextId++, type: 'FIRMWARE_STOP' } satisfies SimulationWorkerRequest)
+    } else {
+      this.fallbackCoSim.stop()
     }
   }
 

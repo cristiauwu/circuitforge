@@ -1,0 +1,99 @@
+.cf-pin-tooltip {
+  position: fixed;
+  z-index: 45;
+  width: 248px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--cf-fill-deep, rgba(247, 248, 246, 0.98));
+  border: 1px solid var(--cf-hairline, rgba(255, 255, 255, 0.9));
+  box-shadow: var(--cf-shadow-elevated);
+  backdrop-filter: blur(16px);
+  color: var(--cf-text, #174c54);
+  pointer-events: none;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.cf-pin-tooltip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.cf-pin-tooltip__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cf-accent, #075c66);
+}
+
+.cf-pin-tooltip__volt {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--cf-accent-wash, #e3f4f3);
+  color: var(--cf-accent, #075c66);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cf-pin-tooltip__sub {
+  margin: 0 0 8px;
+  color: var(--cf-text-secondary, #52565d);
+  font-size: 11.5px;
+}
+
+.cf-pin-tooltip__caps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.cf-pin-tooltip__cap {
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--cf-bg, #edf1f2);
+  color: var(--cf-text, #174c54);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.cf-pin-tooltip__warn {
+  margin: 0 0 6px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #b45309;
+  font-size: 11px;
+}
+
+.cf-pin-tooltip__compat {
+  margin: 6px 0 0;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cf-pin-tooltip__compat.is-ok {
+  background: var(--cf-accent-wash, #e3f4f3);
+  color: var(--cf-accent, #075c66);
+}
+
+.cf-pin-tooltip__compat.is-bad {
+  background: var(--cf-danger-bg, #fef2f2);
+  border: 1px solid var(--cf-danger-border, #fecaca);
+  color: var(--cf-danger, #b91c1c);
+}
+
+.cf-pin-tooltip__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 1px solid var(--cf-grid, #d5dde1);
+  color: var(--cf-text-secondary, #52565d);
+  font-size: 11px;
+}

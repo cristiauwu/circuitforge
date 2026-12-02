@@ -48,15 +48,16 @@ function buildEsp32PresentationProject(): Project {
   const components: Component[] = [
     makePart('U1', 'esp32', -192, 0, 0),
     makePart('BB1', 'breadboard', 48, 0, 0),
+    makePart('SW1', 'pushbutton', -48, 168, 0, { pressed: false }),
     makePart('R1', 'resistor', 48, 0, 0, { resistance: 220 }),
     makePart('D1', 'led', 48, 0, 0),
     makePart('M1', 'buzzer', 264, 0, 0),
   ]
 
   let project: Project = {
-    ...createEmptyProject('tpl-esp32-protoboard-led-buzzer', 'ESP32 en Protoboard: LED y Zumbador'),
+    ...createEmptyProject('tpl-esp32-protoboard-led-buzzer', 'ESP32 en Protoboard: Botón, LED y Zumbador'),
     components,
-    nextComponentSeq: { U: 1, BB: 1, R: 1, D: 1, M: 1 },
+    nextComponentSeq: { U: 1, BB: 1, SW: 1, R: 1, D: 1, M: 1 },
   }
 
   project = {
@@ -69,8 +70,18 @@ function buildEsp32PresentationProject(): Project {
   }
 
   const connections: Array<[PinEndpoint, PinEndpoint]> = [
+    // Botón pulsador en GPIO18 con INPUT_PULLUP -> GND
     [
-      { componentId: 'U1', pinId: 'GPIO2' },
+      { componentId: 'U1', pinId: 'GPIO18' },
+      { componentId: 'SW1', pinId: 'a' },
+    ],
+    [
+      { componentId: 'SW1', pinId: 'b' },
+      { componentId: 'U1', pinId: 'GND' },
+    ],
+    // LED protegido con resistencia de 220 Ω en GPIO23 -> GND
+    [
+      { componentId: 'U1', pinId: 'GPIO23' },
       { componentId: 'R1', pinId: 'a' },
     ],
     [
@@ -81,8 +92,9 @@ function buildEsp32PresentationProject(): Project {
       { componentId: 'D1', pinId: 'cathode' },
       { componentId: 'U1', pinId: 'GND' },
     ],
+    // Buzzer activo en GPIO19 -> GND
     [
-      { componentId: 'U1', pinId: 'GPIO4' },
+      { componentId: 'U1', pinId: 'GPIO19' },
       { componentId: 'M1', pinId: 'positive' },
     ],
     [
@@ -98,41 +110,40 @@ function buildEsp32PresentationProject(): Project {
   return project
 }
 
-const ESP32_PRESENTATION_CODE = `// Práctica de presentación: ESP32 + Protoboard + LED + Zumbador
-const int LED_PIN = 2;      // GPIO2 -> Resistencia 220 Ω -> Ánodo LED
-const int BUZZER_PIN = 4;   // GPIO4 (PWM) -> Positivo del Zumbador
+const ESP32_PRESENTATION_CODE = `// Práctica funcional: ESP32 DevKit + Protoboard + Botón + LED + Zumbador
+const int BUTTON_PIN = 18;  // GPIO18 (INPUT_PULLUP) -> Botón -> GND
+const int LED_PIN = 23;     // GPIO23 -> Resistencia 220 Ω -> LED -> GND
+const int BUZZER_PIN = 19;  // GPIO19 -> Zumbador activo -> GND
 
 void setup() {
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
   pinMode(LED_PIN, OUTPUT);
   pinMode(BUZZER_PIN, OUTPUT);
   Serial.begin(115200);
-  Serial.println("CircuitForge: ESP32 listo (LED + Zumbador)");
+  Serial.println("ESP32 listo: presiona el botón para activar LED y zumbador.");
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  tone(BUZZER_PIN, 880, 180);
-  Serial.println("Estado: LED encendido | Zumbador 880 Hz");
-  delay(600);
+  bool pressed = digitalRead(BUTTON_PIN) == LOW;
 
-  digitalWrite(LED_PIN, LOW);
-  noTone(BUZZER_PIN);
-  Serial.println("Estado: LED apagado | Zumbador en silencio");
-  delay(600);
+  digitalWrite(LED_PIN, pressed ? HIGH : LOW);
+  digitalWrite(BUZZER_PIN, pressed ? HIGH : LOW);
+
+  delay(10);
 }
 `
 
 export const CIRCUIT_TEMPLATES: readonly CircuitTemplate[] = [
   {
     id: 'esp32-protoboard-led-buzzer',
-    name: 'ESP32 en Protoboard: LED y Zumbador',
+    name: 'ESP32 en Protoboard: Botón, LED y Zumbador',
     summary:
-      'Práctica de presentación con ESP32, protoboard, LED protegido con resistencia de 220 Ω y zumbador piezoeléctrico cableados con código C++ listo para simular.',
+      'Práctica funcional con ESP32 DevKit, protoboard, botón pulsador (GPIO18), LED con resistencia de 220 Ω (GPIO23) y zumbador activo (GPIO19) con código C++ ejecutable.',
     difficulty: 'Básico',
-    badge: 'ESP32 · Protoboard',
+    badge: 'ESP32 · Práctica',
     code: ESP32_PRESENTATION_CODE,
     notes:
-      'Circuito de presentación listo: ejecuta la simulación o inspecciona el cableado entre GPIO2, GPIO4, protoboard, LED y zumbador.',
+      'Pulsa Simular (F5) y haz clic sobre el botón pulsador en la escena 3D para activar el LED y el zumbador desde el código.',
     project: buildEsp32PresentationProject(),
   },
 ]

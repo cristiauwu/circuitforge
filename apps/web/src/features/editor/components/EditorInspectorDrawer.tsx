@@ -15,6 +15,7 @@ import {
   formatPinLabel,
 } from '@/features/nexo/spanishLabels'
 import { CATALOG_INDEX, CATEGORY_LABELS, type CatalogFixture } from '@/lib/fixtures/components'
+import { useSimulationStore } from '@/features/simulation/useSimulationStore'
 import './EditorInspectorDrawer.css'
 
 export type InspectorSectionTab = 'resumen' | 'pines' | 'ficha'
@@ -66,12 +67,6 @@ function CopyIcon({ copied }: { copied: boolean }) {
       <path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
     </svg>
   )
-}
-
-function extractSerialOutputs(code: string): string[] {
-  const matches = Array.from(code.matchAll(/Serial\.println\(([^)]+)\)/g))
-  if (matches.length === 0) return ['ESP32 listo · ejecutando bucle principal']
-  return matches.slice(0, 6).map((m) => m[1]?.replaceAll('"', '').trim() || 'OK')
 }
 
 function describePinRole(type: PinType, pinId: string): string {
@@ -132,7 +127,18 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   const [codeWarning, setCodeWarning] = useState<string | null>(null)
   const [serialVisible, setSerialVisible] = useState(false)
   const [serialPhase, setSerialPhase] = useState<'idle' | 'uploading' | 'running'>('idle')
-  const [serialLines, setSerialLines] = useState<string[]>([])
+  const storeSerialLines = useSimulationStore((s) => s.serialLines)
+  const compileErrors = useSimulationStore((s) => s.compileErrors)
+  const verifyCode = useSimulationStore((s) => s.verifyCode)
+  const serialLines = useMemo(() => {
+    if (compileErrors.length > 0) {
+      return compileErrors.map((e) => `[COMPILACIÓN L${e.line}] ${e.message}`)
+    }
+    if (simError) {
+      return [...storeSerialLines, `[ERROR] ${simError}`]
+    }
+    return [...storeSerialLines]
+  }, [compileErrors, simError, storeSerialLines])
 
   const components = project?.components ?? []
   const catalogFixture =
@@ -162,33 +168,18 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   }, [selected])
 
   useEffect(() => {
+    if (compileErrors.length > 0) {
+      setSerialVisible(true)
+      setSerialPhase('idle')
+      return
+    }
     if (!isSimRunning) {
       setSerialPhase('idle')
       return
     }
     setSerialVisible(true)
-    setSerialPhase('uploading')
-    setSerialLines(['Compilando el programa...', 'Conectando con el ESP32 por USB...'])
-    const t1 = window.setTimeout(() => {
-      setSerialLines((prev) => [
-        ...prev,
-        'Escribiendo... 100%. Reiniciando por el pin RTS.',
-      ])
-    }, 380)
-    const t2 = window.setTimeout(() => {
-      setSerialPhase('running')
-      const printed = extractSerialOutputs(code)
-      setSerialLines((prev) => [
-        ...prev,
-        ...printed,
-        simError ? `[ERROR] ${simError}` : '[OK] Circuito y firmware en ejecución',
-      ])
-    }, 780)
-    return () => {
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
-    }
-  }, [code, isSimRunning, simError])
+    setSerialPhase('running')
+  }, [compileErrors.length, isSimRunning])
 
   const codeLineCount = useMemo(() => Math.max(8, code.split('\n').length), [code])
 
@@ -448,6 +439,48 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
               onClick={() => toggleExpand('try')}
             >
               <ExpandIcon />
+            </button>
+            <button
+              type="button"
+              className="cf-insp-icon-btn"
+              aria-label="Verificar código C++"
+              title="Verificar sintaxis del código"
+              onClick={() => {
+                const res = verifyCode(code)
+                if (res.ok) {
+                  setCodeWarning(null)
+                  setMessage('Código C++ verificado sin errores de sintaxis.')
+                } else {
+                  const errMsg = `Línea ${res.errors[0]?.line ?? 1}: ${res.errors[0]?.message ?? 'Error de compilación'}`
+                  setCodeWarning(errMsg)
+                  setMessage(errMsg)
+                }
+              }}
+            >
+              ✓
+            </button>
+            <button
+              type="button"
+              className="cf-insp-icon-btn"
+              aria-label="Cargar código a dispositivo físico USB"
+              title="Cargar a placa física (USB / Web Serial)"
+              onClick={() => {
+                const mcu = components.find((c) => c.typeId === 'esp32' || c.typeId === 'arduino_uno')
+                const mcuTypeId = mcu?.typeId ?? 'esp32'
+                void import('@/features/hardware/hardwareUpload').then(({ uploadFirmwareToHardware }) =>
+                  uploadFirmwareToHardware({
+                    mcuTypeId,
+                    code,
+                    onProgress: (_stage, msg) => setMessage(msg),
+                  }).then((res) => {
+                    if (!res.ok) setCodeWarning(res.message)
+                    else setCodeWarning(null)
+                    setMessage(res.message)
+                  }),
+                )
+              }}
+            >
+              ⇪
             </button>
             <button
               type="button"

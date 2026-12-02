@@ -15,6 +15,8 @@ export type {
   Violation,
 } from './rules.js'
 
+export type { CircuitDiagnostic } from './diagnostics.js'
+export { diagnoseCircuit } from './diagnostics.js'
 export {
   canConnect,
   RULE_MESSAGES,

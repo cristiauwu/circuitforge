@@ -1,14 +1,13 @@
 /**
- * @circuitforge/web — Store de simulación con ejecución en Web Worker (RF-2.4).
- *
- * Mantiene el estado de la simulación eléctrica activa, los resultados de
- * tensión/corriente/potencia calculados por MNA y el estado de error si el
- * circuito es singular o carece de referencia GND.
+ * @circuitforge/web — Store de simulación eléctrica + co-simulación de firmware MCU en Web Worker.
  */
 
 import type { Project } from '@circuitforge/netlist'
 import type { DCResult, SolverResult } from '@circuitforge/solver'
 import { create } from 'zustand'
+import { compileArduinoSketch, type CompileDiagnostic } from './runtime/arduinoRuntime'
+import { buzzerAudio } from './runtime/buzzerAudio'
+import type { FirmwarePinSnapshot } from './runtime/firmwareSimulation'
 import { simulationClient } from './simulationClient'
 
 export interface TelemetryMetrics {
@@ -19,7 +18,6 @@ export interface TelemetryMetrics {
 
 const byStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
-/** Huella determinista de la topología y parámetros eléctricos (ignora posición 2D/3D y nombre). */
 export function computeElectricalFingerprint(project: Project): string {
   const components = [...project.components]
     .sort((a, b) => byStr(a.id, b.id))
@@ -91,59 +89,101 @@ export function computeTelemetryMetrics(result: SolverResult | null): TelemetryM
 export interface SimulationState {
   isRunning: boolean
   isSolving: boolean
+  hasFirmware: boolean
   result: SolverResult | null
   metrics: TelemetryMetrics
   error: string | null
+  compileErrors: readonly CompileDiagnostic[]
+  serialLines: readonly string[]
+  gpioStates: Readonly<Record<string, FirmwarePinSnapshot>>
+  buzzerActive: boolean
+  buzzerHz: number
   durationMs: number
 
+  verifyCode: (code: string) => { ok: boolean; errors: readonly CompileDiagnostic[] }
   toggleRunning: () => void
-  toggleSimulation: (project: Project) => void
+  toggleSimulation: (project: Project, code?: string) => void
   setRunning: (running: boolean) => void
   execute: (project: Project) => Promise<DCResult>
+  startFirmwareSimulation: (project: Project, code: string) => Promise<boolean>
+  stepFirmwareSimulation: (project: Project) => Promise<void>
+  stopSimulation: () => void
   reset: () => void
 }
 
 let activeRunId = 0
+let firmwareTimer: ReturnType<typeof setInterval> | null = null
+let latestProjectRef: Project | null = null
+
+function clearFirmwareLoop() {
+  if (firmwareTimer !== null) {
+    clearInterval(firmwareTimer)
+    firmwareTimer = null
+  }
+}
 
 export const useSimulationStore = create<SimulationState>((set, get) => ({
   isRunning: false,
   isSolving: false,
+  hasFirmware: false,
   result: null,
   metrics: { mainVoltage: 0, totalCurrentA: 0, totalPowerW: 0 },
   error: null,
+  compileErrors: [],
+  serialLines: [],
+  gpioStates: {},
+  buzzerActive: false,
+  buzzerHz: 0,
   durationMs: 0,
 
-  toggleRunning: () => {
-    set((state) => {
-      const nextRunning = !state.isRunning
-      return {
-        isRunning: nextRunning,
-        ...(!nextRunning ? { isSolving: false, error: null } : {}),
-      }
-    })
+  verifyCode: (code: string) => {
+    const res = compileArduinoSketch(code)
+    if (res.ok) {
+      set({ compileErrors: [], error: null })
+      return { ok: true, errors: [] }
+    }
+    set({ compileErrors: res.errors, error: res.errors[0]?.message ?? 'Error de compilación' })
+    return { ok: false, errors: res.errors }
   },
 
-  toggleSimulation: (project: Project) => {
+  toggleRunning: () => {
     const nextRunning = !get().isRunning
-    if (nextRunning) {
-      set({ isRunning: true })
-      void get().execute(project)
+    if (!nextRunning) {
+      get().stopSimulation()
     } else {
-      activeRunId += 1
-      set({ isRunning: false, isSolving: false, error: null })
+      set({ isRunning: true })
+    }
+  },
+
+  toggleSimulation: (project: Project, code?: string) => {
+    const nextRunning = !get().isRunning
+    if (!nextRunning) {
+      get().stopSimulation()
+      return
+    }
+    const hasMcu = project.components.some((c) => c.typeId === 'esp32' || c.typeId === 'arduino_uno')
+    if (hasMcu && code !== undefined) {
+      void get().startFirmwareSimulation(project, code)
+    } else {
+      set({ isRunning: true, hasFirmware: false })
+      void get().execute(project)
     }
   },
 
   setRunning: (running: boolean) => {
     if (!running) {
-      activeRunId += 1
-      set({ isRunning: false, isSolving: false, error: null })
+      get().stopSimulation()
       return
     }
     set({ isRunning: true })
   },
 
   execute: async (project: Project): Promise<DCResult> => {
+    latestProjectRef = project
+    if (get().hasFirmware && get().isRunning) {
+      await get().stepFirmwareSimulation(project)
+      return get().result ?? { ok: false, error: get().error ?? 'Error en co-simulación' }
+    }
     const runId = ++activeRunId
     set({ isSolving: true })
     try {
@@ -181,14 +221,130 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     }
   },
 
-  reset: () => {
+  startFirmwareSimulation: async (project: Project, code: string): Promise<boolean> => {
+    clearFirmwareLoop()
+    latestProjectRef = project
+    const runId = ++activeRunId
+    set({ isSolving: true, compileErrors: [], error: null, serialLines: [] })
+
+    const { output, durationMs } = await simulationClient.startFirmware(project, code)
+    if (runId !== activeRunId) return false
+
+    if (!output.ok) {
+      buzzerAudio.stop()
+      set({
+        isRunning: false,
+        isSolving: false,
+        hasFirmware: false,
+        result: null,
+        compileErrors: output.compileErrors,
+        serialLines: output.serialLines,
+        gpioStates: {},
+        buzzerActive: false,
+        buzzerHz: 0,
+        error: output.error ?? output.compileErrors[0]?.message ?? 'Error al iniciar firmware.',
+        durationMs,
+      })
+      return false
+    }
+
+    const solvedResult = output.result?.ok ? output.result : null
+    buzzerAudio.update(output.buzzerActive, output.buzzerHz)
+    set({
+      isRunning: true,
+      isSolving: false,
+      hasFirmware: true,
+      result: solvedResult,
+      metrics: computeTelemetryMetrics(solvedResult),
+      compileErrors: [],
+      serialLines: output.serialLines,
+      gpioStates: output.gpioStates,
+      buzzerActive: output.buzzerActive,
+      buzzerHz: output.buzzerHz,
+      error: null,
+      durationMs,
+    })
+
+    if (typeof window !== 'undefined') {
+      firmwareTimer = setInterval(() => {
+        if (get().isRunning && get().hasFirmware && latestProjectRef && !get().isSolving) {
+          void get().stepFirmwareSimulation(latestProjectRef)
+        }
+      }, 90)
+    }
+    return true
+  },
+
+  stepFirmwareSimulation: async (project: Project): Promise<void> => {
+    latestProjectRef = project
+    const runId = activeRunId
+    const { output, durationMs } = await simulationClient.stepFirmware(project)
+    if (runId !== activeRunId || !get().isRunning) return
+
+    if (!output.ok) {
+      clearFirmwareLoop()
+      buzzerAudio.stop()
+      set({
+        isRunning: false,
+        isSolving: false,
+        compileErrors: output.compileErrors,
+        error: output.error ?? 'Error en ejecución de firmware.',
+        buzzerActive: false,
+        buzzerHz: 0,
+        durationMs,
+      })
+      return
+    }
+
+    const solvedResult = output.result?.ok ? output.result : null
+    buzzerAudio.update(output.buzzerActive, output.buzzerHz)
+    set((state) => ({
+      isSolving: false,
+      result: solvedResult,
+      metrics: computeTelemetryMetrics(solvedResult),
+      serialLines: output.serialLines.length
+        ? [...state.serialLines.slice(-60), ...output.serialLines]
+        : state.serialLines,
+      gpioStates: output.gpioStates,
+      buzzerActive: output.buzzerActive,
+      buzzerHz: output.buzzerHz,
+      error: null,
+      durationMs,
+    }))
+  },
+
+  stopSimulation: () => {
     activeRunId += 1
+    clearFirmwareLoop()
+    simulationClient.stopFirmware()
+    buzzerAudio.stop()
     set({
       isRunning: false,
       isSolving: false,
+      hasFirmware: false,
+      buzzerActive: false,
+      buzzerHz: 0,
+      error: null,
+    })
+  },
+
+  reset: () => {
+    activeRunId += 1
+    clearFirmwareLoop()
+    simulationClient.stopFirmware()
+    buzzerAudio.stop()
+    set({
+      isRunning: false,
+      isSolving: false,
+      hasFirmware: false,
       result: null,
       metrics: { mainVoltage: 0, totalCurrentA: 0, totalPowerW: 0 },
       error: null,
+      compileErrors: [],
+      serialLines: [],
+      gpioStates: {},
+      buzzerActive: false,
+      buzzerHz: 0,
       durationMs: 0,
     })
   },
