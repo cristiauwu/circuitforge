@@ -123,16 +123,6 @@ export function EditorSettingsMenu({
               </div>
             </div>
             <div className="cf-account-actions">
-              <button
-                type="button"
-                className="nx-button nx-button-secondary"
-                onClick={() => {
-                  onCloseAccount()
-                  navigate('/dashboard')
-                }}
-              >
-                Ir al Dashboard
-              </button>
               <button type="button" className="nx-button nx-button-primary" onClick={onCloseAccount}>
                 Cerrar
               </button>
