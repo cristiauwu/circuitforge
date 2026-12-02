@@ -26,15 +26,15 @@
   --cf-grid: #d5dde1;
   --cf-grid-strong: #a8adb3;
 
-  /* ── Tipografía (Turquesa Profundo y Gris Neutro) ──────────────────────── */
+  /* ── Tipografía (Turquesa Profundo y Gris Neutro AA) ───────────────────── */
   --cf-text: #174c54;
   --cf-text-strong: #075c66;
   --cf-text-secondary: #52565d;
-  --cf-text-muted: #818b91;
+  --cf-text-muted: #52565d;
 
-  /* ── Acentos (Turquesa & Verde Petróleo) ───────────────────────────────── */
-  --cf-accent: #55b5b7;
-  --cf-accent-hover: #075c66;
+  /* ── Acentos (Verde Petróleo AA & Turquesa) ────────────────────────────── */
+  --cf-accent: #075c66;
+  --cf-accent-hover: #05444c;
   --cf-on-accent: #ffffff;
   --cf-accent-subtle: #a4dedc;
   --cf-accent-ocean: #55b5b7;
@@ -76,7 +76,7 @@
   --cf-fill-strong: #ffffff;
   --cf-border-hairline: 1px solid var(--cf-hairline);
   --cf-border-panel: 1px solid var(--cf-hairline);
-  --cf-border-focus: 3px solid rgba(85, 181, 183, 0.65);
+  --cf-border-focus: 3px solid #075c66;
 
   /* ── Sombras Soft UI / Neumorfismo + Coherencia Óptica ─────────────────── */
   --cf-shadow-card: 1px 2px 5px rgba(155, 169, 175, 0.14), 6px 8px 18px rgba(155, 169, 175, 0.22), -6px -6px 16px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.95);

@@ -246,7 +246,7 @@
   padding: 12px 16px;
   border-radius: 18px;
   border: none;
-  background: #55b5b7;
+  background: #075c66;
   color: #ffffff;
   font-family: 'Inter', system-ui, sans-serif;
   font-size: 16px;
@@ -263,7 +263,7 @@
 }
 
 .cf-submit-btn:hover:not(:disabled) {
-  background: #075c66;
+  background: #05444c;
   transform: translateY(-1px);
 }
 

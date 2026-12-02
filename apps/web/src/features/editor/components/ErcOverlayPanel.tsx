@@ -4,6 +4,7 @@ import type React from 'react'
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { formatComponentName } from '@/features/nexo/spanishLabels'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
+import { ProgressRing } from '@/ui/soft/SoftPrimitives'
 import {
   IconErrorOctagon,
   IconLocateTarget,
@@ -203,36 +204,43 @@ const ErcOverlayPanelComponent: React.FC<ErcOverlayPanelProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-              gap: '8px',
+              gridTemplateColumns: 'auto repeat(4, minmax(0, 1fr))',
+              alignItems: 'center',
+              gap: '10px',
               marginBottom: '12px',
               padding: '10px 12px',
-              borderRadius: '10px',
-              background: '#f8fafc',
-              border: '1px solid rgba(15, 23, 42, 0.08)',
+              borderRadius: '14px',
+              background: '#f7f8f6',
+              border: '1px solid rgba(255, 255, 255, 0.9)',
               fontSize: '12px',
             }}
           >
+            <ProgressRing
+              value={violations.length === 0 ? 100 : Math.max(15, 100 - violations.length * 18)}
+              size={46}
+              tone={errors > 0 ? 'petrol' : 'teal'}
+              label={`Salud eléctrica del circuito: ${violations.length === 0 ? '100%' : `${Math.max(15, 100 - violations.length * 18)}%`}`}
+            />
             <div>
-              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+              <small style={{ display: 'block', color: '#52565d', fontSize: '10px', fontWeight: 700 }}>
                 VOLTAJE
               </small>
               <strong>{(liveMetrics ? metrics.mainVoltage : 0).toFixed(2)} V</strong>
             </div>
             <div>
-              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+              <small style={{ display: 'block', color: '#52565d', fontSize: '10px', fontWeight: 700 }}>
                 CORRIENTE
               </small>
               <strong>{(liveMetrics ? metrics.totalCurrentA * 1000 : 0).toFixed(2)} mA</strong>
             </div>
             <div>
-              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+              <small style={{ display: 'block', color: '#52565d', fontSize: '10px', fontWeight: 700 }}>
                 POTENCIA
               </small>
               <strong>{(liveMetrics ? metrics.totalPowerW * 1000 : 0).toFixed(2)} mW</strong>
             </div>
             <div>
-              <small style={{ display: 'block', color: '#64748b', fontSize: '10px', fontWeight: 700 }}>
+              <small style={{ display: 'block', color: '#52565d', fontSize: '10px', fontWeight: 700 }}>
                 CONEXIONES
               </small>
               <strong>

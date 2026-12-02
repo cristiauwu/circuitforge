@@ -410,6 +410,7 @@ export function EditorPage() {
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented) return
       const mod = event.ctrlKey || event.metaKey
       if (mod && event.key.toLowerCase() === 'k') {
         event.preventDefault()

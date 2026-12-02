@@ -25,6 +25,8 @@ export function EditorSettingsMenu({
     if (!settingsOpen && !accountOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
         onCloseMenu()
         onCloseAccount()
       }

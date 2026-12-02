@@ -1167,6 +1167,20 @@
   min-width: 0;
 }
 
+@media (max-width: 1380px) {
+  .nexo-app-editor .nx-editor-tools {
+    flex: 0 0 396px;
+    width: 396px;
+  }
+}
+
+@media (min-width: 1760px) {
+  .nexo-app-editor .nx-editor-tools {
+    flex: 0 0 460px;
+    width: 460px;
+  }
+}
+
 .nexo-app-editor .nx-editor-tools[data-open='false'] {
   display: none;
 }

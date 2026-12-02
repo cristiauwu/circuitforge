@@ -14,7 +14,9 @@ import { findProjectPosition } from '@/features/nexo/editorProjection'
 import { useNexoSession } from '@/features/nexo/session'
 import { useEditorStore } from '@/lib/editor/useEditorStore'
 import { CATEGORIES, CATEGORY_LABELS, searchCatalog } from '@/lib/fixtures/components'
+import { SoftButton, SoftSurface } from '@/ui/soft/SoftPrimitives'
 import '@/features/nexo/mount-controls.css'
+import './LibraryPage.css'
 
 const ELECTRONIC_COUNT = COMPONENT_DEFINITIONS.filter((definition) => definition.electronic).length
 const AUXILIARY_COUNT = COMPONENT_DEFINITIONS.length - ELECTRONIC_COUNT
@@ -68,7 +70,7 @@ export function LibraryPage() {
   }
 
   return (
-    <div className="nx-page">
+    <div className="nx-page cf-library-desktop">
       <header className="nx-page-heading">
         <h1>Biblioteca de componentes</h1>
         <p className="nx-muted">
@@ -134,19 +136,19 @@ export function LibraryPage() {
           </button>
         </section>
       ) : (
-        <div className="cf-library-layout">
+        <div className="cf-library-master">
           <section aria-label="Lista de componentes">
-            <p className="nx-muted" role="status" style={{ marginBottom: '8px' }}>
+            <p className="nx-muted" role="status" style={{ marginBottom: '10px' }}>
               {visible.length} {visible.length === 1 ? 'resultado' : 'resultados'}
             </p>
-            <ul className="cf-library-list">
+            <ul className="cf-library-grid">
               {visible.map((component) => {
                 const isSelected = activeItem?.typeId === component.typeId
                 return (
                   <li key={component.typeId}>
                     <button
                       type="button"
-                      className="cf-library-row"
+                      className="cf-library-card"
                       aria-current={isSelected ? 'true' : undefined}
                       onClick={() => setSelectedTypeId(component.typeId)}
                     >
@@ -170,8 +172,8 @@ export function LibraryPage() {
           </section>
 
           {activeItem && (
-            <aside
-              className="cf-library-detail"
+            <SoftSurface
+              className="cf-library-sticky"
               aria-label={`Detalle de ${activeItem.name}`}
             >
               <div style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '12px' }}>
@@ -217,16 +219,15 @@ export function LibraryPage() {
               </p>
 
               <div className="nx-page-actions" style={{ marginTop: '14px' }}>
-                <button
-                  className="nx-button nx-button-primary"
-                  type="button"
+                <SoftButton
+                  variant="primary"
                   disabled={!activeSupported}
                   onClick={() => addToProject(activeItem.typeId)}
                 >
                   {activeSupported ? 'Insertar en proyecto y abrir 3D' : 'Solo referencia'}
-                </button>
+                </SoftButton>
               </div>
-            </aside>
+            </SoftSurface>
           )}
         </div>
       )}
