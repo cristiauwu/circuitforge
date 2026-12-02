@@ -1,0 +1,24 @@
+# Plan de Trabajo y Declaración de Capacidades / Skills Frontend
+
+Antes de implementar cada tarea de interfaz o interacción 3D se documentan las capacidades reales detectadas en `package.json` y `apps/web/package.json`, y se declaran las skills utilizadas por tarea.
+
+## 1. Capacidades Detectadas (Auditoría de Dependencias)
+
+| Categoría | Herramienta Encontrada | Versión | Uso Previsto en CircuitForge |
+| :--- | :--- | :--- | :--- |
+| Framework UI | React + React Router DOM (`react`, `react-router-dom`) | `^19.3.1` / `^7.18.4` | Estructura de componentes, vistas protegidas (`AuthGuard`) y rutas (`/`, `/login`, `/dashboard`, `/laboratorio`, `/proyectos`, `/biblioteca`) |
+| Motor 3D | Three.js + React Three Fiber + Drei (`three`, `@react-three/fiber`, `@react-three/drei`) | `^0.186.1` / `^9.8.2` / `^10.7.9` | Visor 3D del laboratorio, raycast sobre protoboard, previsualización ghost translúcida y `dispose()` WebGL |
+| Animación | CSS nativo + Tailwind CSS (`tailwindcss`, `@tailwindcss/vite`) | `^4.3.3` | Transiciones de pestañas, cortina de login y microinteracciones (`prefers-reduced-motion`). *Limitación:* no hay Framer Motion ni GSAP instalados; se usan transiciones CSS puras |
+| Editor Código | Editor integrado nativo en React (`CodeEditor` / `<textarea>` estilizado) | Nativo (sin Monaco/CodeMirror) | Panel de edición C++/Arduino dentro de la pestaña `Editor` del laboratorio para mantener el bundle ligero |
+| Estado Global | Zustand (`zustand`) | `^5.0.16` | Grafo de circuito (`useEditorStore`), simulación (`useSimulationStore`), sesión (`useAuthStore`) y progreso de lecciones (`useProgressStore`) |
+| Testing | Vitest + Biome + Playwright/Browser E2E (`vitest`, `@biomejs/biome`) | `^3.2.7` / `^2.2.5` | Pruebas unitarias de componentes, snap/colisión, ERC/MNA, lint/typecheck y verificación E2E en navegador Chromium |
+
+## 2. Declaración de Skills por Tarea
+
+| Tarea (slug) | Skill usada | Por qué esta skill | Archivos impactados | Criterio de verificación |
+| :--- | :--- | :--- | :--- | :--- |
+| `eliminar-previsualizacion-2d` | `frontend-framework`, `design-system`, `testing` | Remover estado `viewMode`, controles `3D/2D` y SVG 2D en componentes React manteniendo tokens visuales de marca y pruebas unitarias. | `apps/web/src/features/projects/CircuitThumbnail.tsx`, `apps/web/src/features/projects/CircuitThumbnail.test.tsx`, `apps/web/src/styles/nexo.css` | `0` coincidencias de `viewMode` / toggle `3D`/`2D` en `features/projects`; solo render 3D o placeholder de marca; tests Vitest en verde. |
+| `unificar-cta-laboratorio` | `frontend-framework`, `accessibility` | Eliminar enlaces duplicados ("Continuar en laboratorio" / doble enlace en header) y dejar un único CTA principal `"Abrir laboratorio"` hacia `/laboratorio` con foco y roles claros. | `apps/web/src/features/nexo/NexoHeader.tsx`, `apps/web/src/routes/projects/ProjectsPage.tsx` | Un único botón/enlace `"Abrir laboratorio"` en navegación principal y sin CTA redundante en cabecera de Project Hub. |
+| `crear-dashboard-y-ruta-logo` | `frontend-framework`, `design-system`, `accessibility` | Crear la ruta protegida `/dashboard` con React Router (lazy), conectar el logo `CircuitForge` a `/dashboard` en header y laboratorio, y añadir breadcrumb navegable en `/proyectos`. | `apps/web/src/routes/dashboard/DashboardPage.tsx`, `apps/web/src/app/router.tsx`, `apps/web/src/features/nexo/NexoHeader.tsx`, `apps/web/src/features/editor/components/LabHotspotsOverlay.tsx`, `apps/web/src/routes/projects/ProjectsPage.tsx` | Clic en logo desde `/proyectos` y `/laboratorio` navega a `/dashboard`; `/dashboard` renderiza accesos a Laboratorio, Biblioteca, Proyectos y Lecciones. |
+| `ghost-preview-3d-colocacion` | `3d-web`, `frontend-framework`, `animation`, `accessibility`, `testing` | Mejorar previsualización fantasma 3D en Three.js (material azul translúcido válido / rojo colisión, raycast + snap grid, rotación con `R` y rueda, cancelación con `Esc` y clic derecho, `dispose()` limpio y cursor crosshair). | `apps/web/src/features/nexo/editor3d.ts`, `apps/web/src/routes/editor/EditorPage.tsx`, `apps/web/src/features/editor/components/LabRightPanel.css`, `apps/web/src/features/nexo/editor3d.test.ts` | Al seleccionar pieza en biblioteca entra en modo colocación con cursor crosshair y ghost 3D siguiendo al cursor; `R` rota 90° sin encuadrar cámara; clic izquierdo coloca y recalcula ERC; clic derecho / `Esc` cancelan limpiamente. |
+| `verificacion-integral-y-e2e` | `testing`, `accessibility`, `3d-web` | Ejecutar gates automatizados (`verify.mjs`: Biome, `tsc -b`, Vitest, Vite build, bundle budget) y prueba E2E en Chromium sobre `vite preview`. | `scripts/verify.mjs`, build `apps/web/dist` | 8/8 gates de `node scripts/verify.mjs` aprobados y flujo E2E verificado en `/`, `/dashboard`, `/proyectos` y `/laboratorio`. |
