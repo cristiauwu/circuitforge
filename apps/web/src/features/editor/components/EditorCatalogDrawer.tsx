@@ -3,8 +3,20 @@
  */
 
 import React, { useState } from 'react'
-import type { Category, Project } from '@circuitforge/netlist'
+import {
+  BREADBOARD_TYPE_ID,
+  type Category,
+  type Component,
+  type PinEndpoint,
+  type Project,
+} from '@circuitforge/netlist'
+import { BreadboardContacts } from '@/features/nexo/BreadboardContacts'
+import { BreadboardMountPanel } from '@/features/nexo/BreadboardMountPanel'
+import { ComponentParameters } from '@/features/nexo/ComponentParameters'
 import { ComponentPreview } from '@/features/nexo/ComponentPreview'
+import type { ProjectController } from '@/features/nexo/projectController'
+import { useNexoSession } from '@/features/nexo/session'
+import { formatComponentName, formatPinLabel } from '@/features/nexo/spanishLabels'
 import { isEditableType } from '@/features/nexo/capabilities'
 import { CATALOG, CATEGORIES, CATEGORY_LABELS, type CatalogFixture } from '@/lib/fixtures/components'
 import { EditorOutliner } from './EditorOutliner'
@@ -30,6 +42,14 @@ export interface EditorCatalogDrawerProps {
   selectedId?: string | null | undefined
   onSelectComponent?: ((id: string) => void) | undefined
   onFocusComponent?: ((id: string) => void) | undefined
+  activeTab?: 'catalog' | 'outliner' | undefined
+  onTabChange?: ((tab: 'catalog' | 'outliner') => void) | undefined
+  selected?: Component | null | undefined
+  fixture?: CatalogFixture | undefined
+  controller?: ProjectController | null | undefined
+  setMessage?: ((msg: string) => void) | undefined
+  snapshotPendingWiring?: { componentId: string; pinId: string } | null | undefined
+  onPin?: ((endpoint: PinEndpoint) => void) | undefined
 }
 
 const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
@@ -53,8 +73,21 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
   selectedId,
   onSelectComponent,
   onFocusComponent,
+  activeTab: controlledTab,
+  onTabChange,
+  selected = null,
+  fixture,
+  controller,
+  setMessage,
+  snapshotPendingWiring,
+  onPin,
 }) => {
-  const [activeTab, setActiveTab] = useState<'catalog' | 'outliner'>('catalog')
+  const [internalTab, setInternalTab] = useState<'catalog' | 'outliner'>('catalog')
+  const activeTab = controlledTab ?? internalTab
+  const setActiveTab = (tab: 'catalog' | 'outliner') => {
+    setInternalTab(tab)
+    onTabChange?.(tab)
+  }
   const countByType = new Map<string, number>()
   for (const comp of project?.components ?? []) {
     countByType.set(comp.typeId, (countByType.get(comp.typeId) ?? 0) + 1)
@@ -98,7 +131,7 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
             className={`cf-dock-tab${activeTab === 'outliner' ? ' is-active' : ''}`}
             onClick={() => setActiveTab('outliner')}
           >
-            Outliner ({project?.components.length ?? 0})
+            Ajustes
           </button>
         </div>
         <button
@@ -116,14 +149,107 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
           id="panel-outliner"
           role="tabpanel"
           aria-labelledby="tab-outliner"
-          style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}
+          style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflowY: 'auto', padding: selected ? '12px' : 0 }}
         >
-          <EditorOutliner
-            project={project ?? null}
-            selectedId={selectedId ?? null}
-            onSelectComponent={(id) => onSelectComponent?.(id)}
-            onFocusComponent={(id) => onFocusComponent?.(id)}
-          />
+          {selected ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {fixture && (
+                <ComponentPreview
+                  typeId={fixture.typeId}
+                  name={fixture.name}
+                  size="detail"
+                  className="nx-inspector-preview"
+                />
+              )}
+              <div className="nx-instance-actions">
+                <button
+                  type="button"
+                  className="nx-button nx-button-secondary cf-btn--compact"
+                  disabled={project?.mounts?.some((mount) => mount.componentId === selected.id)}
+                  onClick={() => {
+                    useNexoSession.getState().continueWork()
+                    controller?.rotate()
+                  }}
+                >
+                  Rotar 90°
+                </button>
+                <button
+                  type="button"
+                  className="nx-button nx-button-destructive cf-btn--compact"
+                  onClick={() => {
+                    useNexoSession.getState().continueWork()
+                    controller?.remove()
+                  }}
+                >
+                  Eliminar
+                </button>
+              </div>
+              <ComponentParameters
+                component={selected}
+                onUpdate={(key, value) => {
+                  useNexoSession.getState().continueWork()
+                  const res = controller?.updateParameter(selected.id, key, value) ?? {
+                    ok: false,
+                    error: 'El proyecto aún no está disponible.',
+                  }
+                  if (res.ok) {
+                    setMessage?.(`Parámetro de ${formatComponentName(selected)} actualizado.`)
+                  } else if (res.error) {
+                    setMessage?.(res.error)
+                  }
+                  return res
+                }}
+              />
+              {project && (
+                <BreadboardMountPanel
+                  key={selected.id}
+                  project={project}
+                  component={selected}
+                  onMount={(boardId, anchor, rotation) => {
+                    useNexoSession.getState().continueWork()
+                    const res = controller?.mountComponent(
+                      selected.id,
+                      boardId,
+                      anchor,
+                      rotation,
+                    ) ?? { ok: false, error: 'El proyecto aún no está disponible.' }
+                    if (res.ok) {
+                      setMessage?.(
+                        `${formatComponentName(selected)} montado en Protoboard (${formatPinLabel(anchor)}).`,
+                      )
+                    }
+                    return res
+                  }}
+                  onUnmount={() => {
+                    useNexoSession.getState().continueWork()
+                    const res = controller?.unmountComponent(selected.id) ?? {
+                      ok: false,
+                      error: 'El proyecto aún no está disponible.',
+                    }
+                    if (res.ok) {
+                      setMessage?.(`${formatComponentName(selected)} desmontado de la protoboard.`)
+                    }
+                    return res
+                  }}
+                />
+              )}
+              {selected.typeId === BREADBOARD_TYPE_ID && onPin && (
+                <BreadboardContacts
+                  key={selected.id}
+                  component={selected}
+                  pending={snapshotPendingWiring ?? null}
+                  onPin={(componentId, pinId) => onPin({ componentId, pinId })}
+                />
+              )}
+            </div>
+          ) : (
+            <EditorOutliner
+              project={project ?? null}
+              selectedId={selectedId ?? null}
+              onSelectComponent={(id) => onSelectComponent?.(id)}
+              onFocusComponent={(id) => onFocusComponent?.(id)}
+            />
+          )}
         </div>
       ) : (
         <div

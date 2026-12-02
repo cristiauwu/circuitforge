@@ -6,10 +6,6 @@ import {
   type Project,
 } from '@circuitforge/netlist'
 import { type FC, memo, type RefObject, useEffect, useMemo, useState } from 'react'
-import { BreadboardContacts } from '@/features/nexo/BreadboardContacts'
-import { BreadboardMountPanel } from '@/features/nexo/BreadboardMountPanel'
-import { ComponentParameters } from '@/features/nexo/ComponentParameters'
-import { ComponentPreview } from '@/features/nexo/ComponentPreview'
 import type { ProjectController } from '@/features/nexo/projectController'
 import { useNexoSession } from '@/features/nexo/session'
 import {
@@ -44,6 +40,7 @@ export interface EditorInspectorDrawerProps {
   isSimRunning?: boolean | undefined
   simError?: string | null | undefined
   onToggleSim?: (() => void) | undefined
+  onOpenComponentConfig?: ((componentId: string) => void) | undefined
 }
 
 function ExpandIcon() {
@@ -103,7 +100,6 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   selected,
   fixture,
   inspectedCatalogTypeId,
-  onStartCatalogPlacement,
   project,
   controller,
   setMessage,
@@ -112,6 +108,7 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
   isSimRunning = false,
   simError = null,
   onToggleSim,
+  onOpenComponentConfig,
 }) => {
   const code = useNexoSession((s) => s.code)
   const setCode = useNexoSession((s) => s.setCode)
@@ -268,96 +265,11 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
 
         {activeTab === 'resumen' && (
           <>
-            {activeFixture && (
-              <ComponentPreview
-                typeId={activeFixture.typeId}
-                name={activeFixture.name}
-                size="detail"
-                className="nx-inspector-preview"
-              />
-            )}
-
             <p className="cf-insp-desc">
-              {selected
-                ? (CATALOG_INDEX.get(selected.typeId)?.description ??
-                  'Componente activo listo para ajustar parámetros y cablear en la protoboard.')
-                : components.length === 0
-                  ? 'Aún no hay piezas en la mesa. Agrega componentes desde el catálogo para inspeccionar su función y conexiones.'
-                  : `Hay ${components.length} componente${components.length === 1 ? '' : 's'} y ${(project?.wires ?? []).length} cable${(project?.wires ?? []).length === 1 ? '' : 's'} en el circuito actual.`}
+              {components.length === 0
+                ? 'Aún no hay piezas en la mesa. Agrega componentes desde el catálogo para inspeccionar su función y ajustar sus parámetros.'
+                : `Hay ${components.length} componente${components.length === 1 ? '' : 's'} y ${(project?.wires ?? []).length} cable${(project?.wires ?? []).length === 1 ? '' : 's'} en el circuito. Pulsa cualquier pieza para abrir sus ajustes en el panel izquierdo.`}
             </p>
-
-            {!selected && inspectedCatalogTypeId && onStartCatalogPlacement && (
-              <div style={{ marginBottom: '12px' }}>
-                <button
-                  type="button"
-                  className="nx-button nx-button-primary"
-                  onClick={() => onStartCatalogPlacement(inspectedCatalogTypeId)}
-                >
-                  Colocar en el lienzo
-                </button>
-              </div>
-            )}
-
-            {selected && (
-              <div style={{ marginBottom: '12px' }}>
-                <ComponentParameters
-                  component={selected}
-                  onUpdate={(key, value) => {
-                    useNexoSession.getState().continueWork()
-                    const res = controller?.updateParameter(selected.id, key, value) ?? {
-                      ok: false,
-                      error: 'El proyecto aún no está disponible.',
-                    }
-                    if (!res.ok && res.error) setMessage(res.error)
-                    return res
-                  }}
-                />
-                {selected.typeId === BREADBOARD_TYPE_ID && (
-                  <BreadboardContacts
-                    key={selected.id}
-                    component={selected}
-                    pending={snapshotPendingWiring ?? null}
-                    onPin={(componentId, pinId) => onPin({ componentId, pinId })}
-                  />
-                )}
-                {project && (
-                  <BreadboardMountPanel
-                    key={selected.id}
-                    project={project}
-                    component={selected}
-                    onMount={(boardId, anchor, rotation) => {
-                      useNexoSession.getState().continueWork()
-                      const res = controller?.mountComponent(
-                        selected.id,
-                        boardId,
-                        anchor,
-                        rotation,
-                      ) ?? {
-                        ok: false,
-                        error: 'El proyecto aún no está disponible.',
-                      }
-                      if (res.ok) {
-                        setMessage(
-                          `${formatComponentName(selected)} montado en Protoboard (${formatPinLabel(anchor)}).`,
-                        )
-                      }
-                      return res
-                    }}
-                    onUnmount={() => {
-                      useNexoSession.getState().continueWork()
-                      const res = controller?.unmountComponent(selected.id) ?? {
-                        ok: false,
-                        error: 'El proyecto aún no está disponible.',
-                      }
-                      if (res.ok) {
-                        setMessage(`${formatComponentName(selected)} desmontado de la protoboard.`)
-                      }
-                      return res
-                    }}
-                  />
-                )}
-              </div>
-            )}
 
             {components.length > 0 && (
               <div className="cf-insp-summary-list">
@@ -368,7 +280,13 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
                       key={comp.id}
                       type="button"
                       className={`cf-insp-summary-item${selected?.id === comp.id ? ' is-selected' : ''}`}
-                      onClick={() => controller?.select(comp.id)}
+                      onClick={() => {
+                        if (onOpenComponentConfig) {
+                          onOpenComponentConfig(comp.id)
+                        } else {
+                          controller?.select(comp.id)
+                        }
+                      }}
                     >
                       <span className="cf-insp-summary-badge">{comp.id}</span>
                       <span className="cf-insp-summary-text">

@@ -117,6 +117,7 @@ export function EditorPage() {
   const [tool, setTool] = useState<'part' | 'project'>('part')
   const [activeCadTool, setActiveCadTool] = useState<CadTool>('select')
   const [catalogOpen, setCatalogOpen] = useState(() => window.innerWidth >= 1024)
+  const [leftTab, setLeftTab] = useState<'catalog' | 'outliner'>('catalog')
   const [toolsOpen, setToolsOpen] = useState(true)
   const [zenMode, setZenMode] = useState(false)
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -266,8 +267,8 @@ export function EditorPage() {
   const setView = useNexoSession((s) => s.setView)
   const setSplitRatio = useNexoSession((s) => s.setSplitRatio)
   const split = view === 'split' && canShowSplit(centerWidth)
-  const showMount = view !== 'code'
-  const showCode = view === 'code' || split
+  const showMount = true
+  const showCode = false
   const schematicWidth = clampSplitWidth(centerWidth * ratio, centerWidth)
   const project = snapshot?.project
   const selected = project?.components.find((c) => c.id === snapshot?.selectedId)
@@ -743,6 +744,14 @@ export function EditorPage() {
             controllerRef.current?.select(id)
           }}
           onFocusComponent={(id) => sceneRef.current?.locateProject(id)}
+          activeTab={leftTab}
+          onTabChange={setLeftTab}
+          selected={selected ?? null}
+          fixture={fixture}
+          controller={controllerRef.current}
+          setMessage={setMessage}
+          snapshotPendingWiring={snapshot?.wiring.pending}
+          onPin={pin}
         />
 
         <div className="nx-editor-center" ref={centerRef}>
@@ -1135,6 +1144,11 @@ export function EditorPage() {
             isSimRunning={isSimRunning}
             simError={simError}
             onToggleSim={handleToggleSim}
+            onOpenComponentConfig={(id) => {
+              controllerRef.current?.select(id)
+              setCatalogOpen(true)
+              setLeftTab('outliner')
+            }}
           />
         </Suspense>
       </div>

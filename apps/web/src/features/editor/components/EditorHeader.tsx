@@ -6,7 +6,6 @@
  */
 
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { SegmentedControl, type SegmentedOption } from './SegmentedControl'
 
 const EditorSettingsMenu = lazy(() =>
   import('./EditorSettingsMenu').then((m) => ({ default: m.EditorSettingsMenu })),
@@ -133,13 +132,6 @@ const ErcStatusButton: React.FC<{
 const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
   projectName,
   onRenameProject,
-  stats: _stats,
-  view,
-  onViewChange,
-  canSplit,
-  isSimRunning,
-  simError,
-  onToggleSim,
   diagnosticsOpen,
   onToggleDiagnostics,
   ercViolationsCount,
@@ -169,44 +161,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
     return () => window.removeEventListener('mousedown', onPointerDown)
   }, [settingsOpen])
 
-  const viewOptions: readonly SegmentedOption<'mount' | 'code' | 'split'>[] = [
-    {
-      value: 'mount',
-      label: '3D',
-      title: 'Montaje 3D (1)',
-      icon: (
-        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M8 2l6 3.5v5L8 14l-6-3.5v-5L8 2z" />
-          <path d="M8 2v12" />
-        </svg>
-      ),
-    },
-    {
-      value: 'code',
-      label: 'C++',
-      title: 'Firmware C++ (2)',
-      icon: (
-        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M5 4L2 8l3 4M11 4l3 4-3 4" />
-        </svg>
-      ),
-    },
-    {
-      value: 'split',
-      label: 'Dividida',
-      disabled: !canSplit,
-      title: !canSplit
-        ? 'Amplía la ventana para ver simultáneamente el montaje 3D y el código'
-        : 'Vista dividida 3D + Firmware C++ (3)',
-      icon: (
-        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <rect x="2" y="2" width="12" height="12" rx="2" />
-          <path d="M8 2v12" />
-        </svg>
-      ),
-    },
-  ]
-
   return (
     <header className="nx-header cf-cad-header">
       <div className="nx-brand">
@@ -216,13 +170,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
       </div>
 
       <div className="nx-header-center">
-        <SegmentedControl
-          options={viewOptions}
-          value={view}
-          onChange={onViewChange}
-          ariaLabel="Modo de visualización del editor"
-        />
-
         {onOpenCommandPalette && (
           <button
             type="button"
@@ -256,23 +203,6 @@ const EditorHeaderComponent: React.FC<EditorHeaderProps> = ({
       </div>
 
       <div className="nx-actions">
-        <button
-          type="button"
-          className={`nx-button nx-sim-toolbar-btn${simError ? ' is-error' : isSimRunning ? ' active' : ''}`}
-          style={{
-            background: simError ? '#dc2626' : isSimRunning ? '#dc2626' : '#f97316',
-            borderColor: 'transparent',
-            color: '#ffffff',
-            minWidth: '38px',
-            padding: '0 12px',
-          }}
-          onClick={onToggleSim}
-          title={isSimRunning ? 'Detener programa y simulación (F5)' : 'Cargar código al ESP32 y ejecutar (F5)'}
-          aria-label={isSimRunning ? 'Detener ejecución' : 'Cargar código y ejecutar'}
-          aria-pressed={isSimRunning}
-        >
-          <span aria-hidden="true">{isSimRunning ? '■' : '▶'}</span>
-        </button>
 
         <button
           type="button"
