@@ -57,8 +57,9 @@ const BUDGETS = [
   {
     name: 'Editor Page (EditorPage-*.js)',
     match: /^EditorPage-.*\.js$/,
-    maxRawKb: 85,
-    maxGzipKb: 28,
+    // Recalibrado tras incorporar @radix-ui/react-tooltip, DynamicStatusIsland y ToastStack
+    maxRawKb: 150,
+    maxGzipKb: 50,
   },
   {
     name: 'Editor CSS (EditorPage-*.css)',

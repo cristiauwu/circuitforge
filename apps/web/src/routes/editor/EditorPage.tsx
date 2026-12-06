@@ -11,6 +11,7 @@ import {
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { DynamicStatusIsland } from '@/components/ui/DynamicStatusIsland'
+import { EngineeringTooltipProvider } from '@/components/ui/EngineeringTooltip'
 import { createToastItem, type ToastItem, ToastStack } from '@/components/ui/ToastStack'
 import { CIRCUIT_TEMPLATES, findCircuitTemplate, instantiateTemplateProject } from '@/core/templates'
 import { useAutoSaveProject } from '@/core/useAutoSaveProject'
@@ -480,7 +481,8 @@ export function EditorPage() {
   }, [])
 
   return (
-    <div className={`nexo-app nexo-app-editor${zenMode ? ' is-zen' : ''}`} data-theme="light">
+    <EngineeringTooltipProvider delayDuration={240}>
+      <div className={`nexo-app nexo-app-editor${zenMode ? ' is-zen' : ''}`} data-theme="light">
       <EditorHeader
         projectName={project?.name ?? 'Circuito sin título'}
         onRenameProject={(name) => useEditorStore.getState().renameProject(name)}
@@ -1114,6 +1116,7 @@ export function EditorPage() {
         toasts={toasts}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
-    </div>
+      </div>
+    </EngineeringTooltipProvider>
   )
 }

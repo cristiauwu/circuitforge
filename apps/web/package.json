@@ -16,6 +16,7 @@
   "dependencies": {
     "@circuitforge/solver": "workspace:*",
     "@circuitforge/validation": "workspace:*",
+    "@radix-ui/react-tooltip": "^1.4.2",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "clsx": "^2.1.1",

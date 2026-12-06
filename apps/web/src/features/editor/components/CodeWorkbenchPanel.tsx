@@ -2,6 +2,7 @@ import type { Component } from '@circuitforge/netlist'
 import { Check, CheckCheck, Copy, Maximize2, Minimize2, Play, Square, Upload } from 'lucide-react'
 import { motion } from 'motion/react'
 import { type FC, memo, useEffect, useMemo, useRef, useState } from 'react'
+import { EngineeringTooltip } from '@/components/ui/EngineeringTooltip'
 import { useNexoSession } from '@/features/nexo/session'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
 import { highlightCpp } from './cppHighlight'
@@ -111,89 +112,97 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
           )}
         </span>
         <div className="cf-insp-try-actions">
-          <button
-            type="button"
-            className="cf-insp-icon-btn"
-            aria-label={isExpanded ? 'Restaurar editor' : 'Expandir editor'}
-            title={isExpanded ? 'Restaurar' : 'Expandir'}
-            onClick={onToggleExpand}
-          >
-            <ExpandIcon expanded={isExpanded} />
-          </button>
-          <button
-            type="button"
-            className="cf-insp-icon-btn"
-            aria-label="Verificar código C++"
-            title="Verificar sintaxis del código"
-            onClick={() => {
-              const res = verifyCode(code)
-              if (res.ok) {
-                setCodeWarning(null)
-                setMessage('Código C++ verificado sin errores de sintaxis.')
-              } else {
-                const errMsg = `Línea ${res.errors[0]?.line ?? 1}: ${res.errors[0]?.message ?? 'Error de compilación'}`
-                setCodeWarning(errMsg)
-                setMessage(errMsg)
-              }
-            }}
-          >
-            <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="cf-insp-icon-btn"
-            aria-label="Cargar código a dispositivo físico USB"
-            title="Cargar a placa física (USB / Web Serial)"
-            onClick={() => {
-              const mcu = components.find((c) => c.typeId === 'esp32' || c.typeId === 'arduino_uno')
-              const mcuTypeId = mcu?.typeId ?? 'esp32'
-              void import('@/features/hardware/hardwareUpload').then(({ uploadFirmwareToHardware }) =>
-                uploadFirmwareToHardware({
-                  mcuTypeId,
-                  code,
-                  onProgress: (_stage, msg) => setMessage(msg),
-                }).then((res) => {
-                  setCodeWarning(res.ok ? null : res.message)
-                  setMessage(res.message)
-                }),
-              )
-            }}
-          >
-            <Upload className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="cf-insp-icon-btn"
-            aria-label="Copiar código"
-            title="Copiar código"
-            onClick={() => void handleCopyCode()}
-          >
-            <CopyIcon copied={copied} />
-          </button>
-          {onToggleSim && (
+          <EngineeringTooltip label={isExpanded ? 'Restaurar editor' : 'Expandir editor'}>
             <button
               type="button"
-              className={`cf-play-orange inline-flex items-center justify-center${isSimRunning ? ' is-running' : ''}`}
-              onClick={() => {
-                if (!isSimRunning && !code.trim()) {
-                  const msg = 'Falta código para compilación. Escribe un sketch antes de ejecutar.'
-                  setCodeWarning(msg)
-                  setMessage(msg)
-                  return
-                }
-                setCodeWarning(null)
-                onToggleSim()
-              }}
-              aria-pressed={isSimRunning}
-              aria-label={isSimRunning ? 'Detener programa' : 'Cargar y ejecutar en ESP32'}
-              title={isSimRunning ? 'Detener (F5)' : 'Cargar código y ejecutar (F5)'}
+              className="cf-insp-icon-btn"
+              aria-label={isExpanded ? 'Restaurar editor' : 'Expandir editor'}
+              onClick={onToggleExpand}
             >
-              {isSimRunning ? (
-                <Square className="h-3 w-3 fill-current" aria-hidden="true" />
-              ) : (
-                <Play className="h-3 w-3 fill-current translate-x-[0.5px]" aria-hidden="true" />
-              )}
+              <ExpandIcon expanded={isExpanded} />
             </button>
+          </EngineeringTooltip>
+          <EngineeringTooltip label="Verificar sintaxis C++">
+            <button
+              type="button"
+              className="cf-insp-icon-btn"
+              aria-label="Verificar código C++"
+              onClick={() => {
+                const res = verifyCode(code)
+                if (res.ok) {
+                  setCodeWarning(null)
+                  setMessage('Código C++ verificado sin errores de sintaxis.')
+                } else {
+                  const errMsg = `Línea ${res.errors[0]?.line ?? 1}: ${res.errors[0]?.message ?? 'Error de compilación'}`
+                  setCodeWarning(errMsg)
+                  setMessage(errMsg)
+                }
+              }}
+            >
+              <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+            </button>
+          </EngineeringTooltip>
+          <EngineeringTooltip label="Cargar a placa USB">
+            <button
+              type="button"
+              className="cf-insp-icon-btn"
+              aria-label="Cargar código a dispositivo físico USB"
+              onClick={() => {
+                const mcu = components.find((c) => c.typeId === 'esp32' || c.typeId === 'arduino_uno')
+                const mcuTypeId = mcu?.typeId ?? 'esp32'
+                void import('@/features/hardware/hardwareUpload').then(({ uploadFirmwareToHardware }) =>
+                  uploadFirmwareToHardware({
+                    mcuTypeId,
+                    code,
+                    onProgress: (_stage, msg) => setMessage(msg),
+                  }).then((res) => {
+                    setCodeWarning(res.ok ? null : res.message)
+                    setMessage(res.message)
+                  }),
+                )
+              }}
+            >
+              <Upload className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+            </button>
+          </EngineeringTooltip>
+          <EngineeringTooltip label={copied ? 'Copiado' : 'Copiar código'}>
+            <button
+              type="button"
+              className="cf-insp-icon-btn"
+              aria-label="Copiar código"
+              onClick={() => void handleCopyCode()}
+            >
+              <CopyIcon copied={copied} />
+            </button>
+          </EngineeringTooltip>
+          {onToggleSim && (
+            <EngineeringTooltip
+              label={isSimRunning ? 'Detener simulación' : 'Compilar y simular'}
+              shortcut="F5"
+            >
+              <button
+                type="button"
+                className={`cf-play-orange inline-flex items-center justify-center${isSimRunning ? ' is-running' : ''}`}
+                onClick={() => {
+                  if (!isSimRunning && !code.trim()) {
+                    const msg = 'Falta código para compilación. Escribe un sketch antes de ejecutar.'
+                    setCodeWarning(msg)
+                    setMessage(msg)
+                    return
+                  }
+                  setCodeWarning(null)
+                  onToggleSim()
+                }}
+                aria-pressed={isSimRunning}
+                aria-label={isSimRunning ? 'Detener programa' : 'Cargar y ejecutar en ESP32'}
+              >
+                {isSimRunning ? (
+                  <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+                ) : (
+                  <Play className="h-3 w-3 fill-current translate-x-[0.5px]" aria-hidden="true" />
+                )}
+              </button>
+            </EngineeringTooltip>
           )}
         </div>
       </div>
