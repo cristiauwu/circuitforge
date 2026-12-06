@@ -8,6 +8,7 @@ import {
 } from '@circuitforge/netlist'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { SpotlightCard } from '@/components/ui/SpotlightCard'
 import { ComponentPreview } from '@/features/nexo/ComponentPreview'
 import { isEditableType } from '@/features/nexo/capabilities'
 import { findProjectPosition } from '@/features/nexo/editorProjection'
@@ -147,25 +148,27 @@ export function LibraryPage() {
                 const isSelected = activeItem?.typeId === component.typeId
                 return (
                   <li key={component.typeId}>
-                    <button
-                      type="button"
-                      className="cf-library-card"
-                      aria-current={isSelected ? 'true' : undefined}
-                      onClick={() => setSelectedTypeId(component.typeId)}
-                    >
-                      <ComponentPreview
-                        typeId={component.typeId}
-                        name={component.name}
-                        size="compact"
-                        className="cf-row-thumb"
-                      />
-                      <div className="nx-catalog-copy">
-                        <strong>{component.name}</strong>
-                        <p className="nx-catalog-meta">
-                          {CATEGORY_LABELS[component.category]} · {component.pins.length} pines
-                        </p>
-                      </div>
-                    </button>
+                    <SpotlightCard className="rounded-[18px]">
+                      <button
+                        type="button"
+                        className="cf-library-card"
+                        aria-current={isSelected ? 'true' : undefined}
+                        onClick={() => setSelectedTypeId(component.typeId)}
+                      >
+                        <ComponentPreview
+                          typeId={component.typeId}
+                          name={component.name}
+                          size="compact"
+                          className="cf-row-thumb"
+                        />
+                        <div className="nx-catalog-copy">
+                          <strong>{component.name}</strong>
+                          <p className="nx-catalog-meta">
+                            {CATEGORY_LABELS[component.category]} · {component.pins.length} pines
+                          </p>
+                        </div>
+                      </button>
+                    </SpotlightCard>
                   </li>
                 )
               })}

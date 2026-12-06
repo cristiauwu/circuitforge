@@ -2,7 +2,9 @@
  * @circuitforge/web — Cajón lateral del catálogo de piezas (Apple HIG & Emil Design Eng).
  */
 
+import { X } from 'lucide-react'
 import React, { useState } from 'react'
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs'
 import {
   BREADBOARD_TYPE_ID,
   type Category,
@@ -110,36 +112,39 @@ const EditorCatalogDrawerComponent: React.FC<EditorCatalogDrawerProps> = ({
     >
       <div className="cf-dock-tabs">
         <div role="tablist" aria-label="Vistas del panel izquierdo" style={{ display: 'flex', flex: 1, gap: '4px', minWidth: 0 }}>
-          <button
-            id="tab-catalog"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'catalog'}
-            aria-controls="panel-catalog"
-            className={`cf-dock-tab${activeTab === 'catalog' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('catalog')}
+          <AnimatedTabs
+            activeId={activeTab}
+            onValueChange={(id) => setActiveTab(id as 'catalog' | 'outliner')}
           >
-            Catálogo
-          </button>
-          <button
-            id="tab-outliner"
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'outliner'}
-            aria-controls="panel-outliner"
-            className={`cf-dock-tab${activeTab === 'outliner' ? ' is-active' : ''}`}
-            onClick={() => setActiveTab('outliner')}
-          >
-            Ajustes
-          </button>
+            <button
+              id="tab-catalog"
+              data-id="catalog"
+              type="button"
+              role="tab"
+              aria-controls="panel-catalog"
+              className={`cf-dock-tab${activeTab === 'catalog' ? ' is-active' : ''}`}
+            >
+              Catálogo
+            </button>
+            <button
+              id="tab-outliner"
+              data-id="outliner"
+              type="button"
+              role="tab"
+              aria-controls="panel-outliner"
+              className={`cf-dock-tab${activeTab === 'outliner' ? ' is-active' : ''}`}
+            >
+              Ajustes
+            </button>
+          </AnimatedTabs>
         </div>
         <button
           type="button"
-          className="nx-catalog-close cf-dock-close"
+          className="nx-catalog-close cf-dock-close inline-flex items-center justify-center"
           aria-label="Ocultar panel izquierdo"
           onClick={onClose}
         >
-          ×
+          <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       </div>
 

@@ -4,7 +4,9 @@ import {
   type PinEndpoint,
   type Project,
 } from '@circuitforge/netlist'
+import { AnimatePresence, motion } from 'motion/react'
 import { type FC, memo, type RefObject, useEffect, useMemo, useState } from 'react'
+import { AnimatedTabs } from '@/components/ui/AnimatedTabs'
 import type { ProjectController } from '@/features/nexo/projectController'
 import { formatComponentName } from '@/features/nexo/spanishLabels'
 import { CATALOG_INDEX, type CatalogFixture } from '@/lib/fixtures/components'
@@ -114,33 +116,20 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
     >
       {expandedPane !== 'try' && (
         <div className="cf-insp-tabs" role="tablist" aria-label="Secciones del inspector">
-          <button
-            type="button"
-            role="tab"
-            className="cf-insp-tab"
-            aria-selected={activeTab === 'resumen'}
-            onClick={() => setActiveTab('resumen')}
+          <AnimatedTabs
+            activeId={activeTab}
+            onValueChange={(id) => setActiveTab(id as InspectorSectionTab)}
           >
-            Resumen
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="cf-insp-tab"
-            aria-selected={activeTab === 'pines'}
-            onClick={() => setActiveTab('pines')}
-          >
-            Pines
-          </button>
-          <button
-            type="button"
-            role="tab"
-            className="cf-insp-tab"
-            aria-selected={activeTab === 'ficha'}
-            onClick={() => setActiveTab('ficha')}
-          >
-            Ficha Técnica
-          </button>
+            <button type="button" role="tab" data-id="resumen" className="cf-insp-tab">
+              Resumen
+            </button>
+            <button type="button" role="tab" data-id="pines" className="cf-insp-tab">
+              Pines
+            </button>
+            <button type="button" role="tab" data-id="ficha" className="cf-insp-tab">
+              Ficha Técnica
+            </button>
+          </AnimatedTabs>
         </div>
       )}
 
@@ -160,32 +149,42 @@ const EditorInspectorDrawerComponent: FC<EditorInspectorDrawerProps> = ({
           </button>
         </div>
 
-        {activeTab === 'resumen' && (
-          <InspectorSummaryTab
-            components={components}
-            wireCount={(project?.wires ?? []).length}
-            selectedId={selected?.id ?? null}
-            controller={controller}
-            onOpenComponentConfig={onOpenComponentConfig}
-          />
-        )}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4 }}
+            transition={{ duration: 0.14, ease: [0.23, 1, 0.32, 1] }}
+          >
+            {activeTab === 'resumen' && (
+              <InspectorSummaryTab
+                components={components}
+                wireCount={(project?.wires ?? []).length}
+                selectedId={selected?.id ?? null}
+                controller={controller}
+                onOpenComponentConfig={onOpenComponentConfig}
+              />
+            )}
 
-        {activeTab === 'pines' && (
-          <InspectorPinsTab
-            project={project}
-            pinTargets={pinTargets}
-            snapshotPendingWiring={snapshotPendingWiring}
-            onPin={onPin}
-          />
-        )}
+            {activeTab === 'pines' && (
+              <InspectorPinsTab
+                project={project}
+                pinTargets={pinTargets}
+                snapshotPendingWiring={snapshotPendingWiring}
+                onPin={onPin}
+              />
+            )}
 
-        {activeTab === 'ficha' && (
-          <InspectorSpecTab
-            specComponents={specComponents}
-            resolvedSpecComp={resolvedSpecComp}
-            onSelectSpecComp={setActiveSpecCompId}
-          />
-        )}
+            {activeTab === 'ficha' && (
+              <InspectorSpecTab
+                specComponents={specComponents}
+                resolvedSpecComp={resolvedSpecComp}
+                onSelectSpecComp={setActiveSpecCompId}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
       <CodeWorkbenchPanel

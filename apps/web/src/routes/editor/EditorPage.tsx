@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { createToastItem, type ToastItem, ToastStack } from '@/components/ui/ToastStack'
 import { CIRCUIT_TEMPLATES, findCircuitTemplate, instantiateTemplateProject } from '@/core/templates'
 import { useAutoSaveProject } from '@/core/useAutoSaveProject'
 import { useEditorShortcuts } from './useEditorShortcuts'
@@ -189,15 +190,18 @@ export function EditorPage() {
   const ercTriggerRef = useRef<HTMLElement | null>(null)
   const [simOpen, setSimOpen] = useState(false)
   const simTriggerRef = useRef<HTMLElement | null>(null)
-  const [message, setMessage] = useState('')
+  const [toasts, setToasts] = useState<ToastItem[]>([])
   const [cameraView, setCameraView] = useState<'perspective' | 'top'>('perspective')
   const [copiedCode, setCopiedCode] = useState(false)
 
-  useEffect(() => {
-    if (!message) return
-    const timer = window.setTimeout(() => setMessage(''), 4500)
-    return () => window.clearTimeout(timer)
-  }, [message])
+  const setMessage = useCallback((msg: string) => {
+    if (!msg) return
+    const item = createToastItem(msg)
+    setToasts((prev) => [...prev.slice(-4), item])
+    window.setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== item.id))
+    }, 4500)
+  }, [])
 
   const code = useNexoSession((s) => s.code)
   const notes = useNexoSession((s) => s.notes)
@@ -1116,6 +1120,11 @@ export function EditorPage() {
           />
         )}
       </Suspense>
+
+      <ToastStack
+        toasts={toasts}
+        onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
+      />
     </div>
   )
 }

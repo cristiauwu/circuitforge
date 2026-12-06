@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
+import { LoadCardsSkeleton } from '@/components/ui/LoadCardsSkeleton'
 import { NotFoundPage } from '@/routes/not-found/NotFoundPage'
 import { AppShell } from './AppShell'
 import { AuthGuard } from './AuthGuard'
@@ -120,7 +121,7 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         element: (
           <AuthGuard>
-            <Suspense fallback={<RouteFallback />}>
+            <Suspense fallback={<LoadCardsSkeleton />}>
               <EditorPage />
             </Suspense>
           </AuthGuard>
@@ -131,7 +132,7 @@ export const router = createBrowserRouter([
         errorElement: <RouteError />,
         element: (
           <AuthGuard>
-            <Suspense fallback={<RouteFallback />}>
+            <Suspense fallback={<LoadCardsSkeleton />}>
               <EditorPage />
             </Suspense>
           </AuthGuard>

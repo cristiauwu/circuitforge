@@ -1,4 +1,6 @@
 import type { Component } from '@circuitforge/netlist'
+import { Check, CheckCheck, Copy, Maximize2, Minimize2, Play, Square, Upload } from 'lucide-react'
+import { motion } from 'motion/react'
 import { type FC, memo, useEffect, useMemo, useRef, useState } from 'react'
 import { useNexoSession } from '@/features/nexo/session'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
@@ -15,27 +17,19 @@ export interface CodeWorkbenchPanelProps {
   readonly setMessage: (msg: string) => void
 }
 
-export function ExpandIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <path d="M5.5 2.5H2.5v3M10.5 2.5h3v3M5.5 13.5H2.5v-3M10.5 13.5h3v-3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
+export function ExpandIcon({ expanded = false }: { expanded?: boolean }) {
+  return expanded ? (
+    <Minimize2 className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+  ) : (
+    <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
   )
 }
 
 function CopyIcon({ copied }: { copied: boolean }) {
-  if (copied) {
-    return (
-      <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="var(--cf-accent, #075c66)" strokeWidth="2" aria-hidden="true">
-        <path d="M3.5 8.5 6.5 11.5 12.5 4.5" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
-    )
-  }
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-      <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-      <path d="M10.5 5.5V3.5a1 1 0 0 0-1-1h-6a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2" />
-    </svg>
+  return copied ? (
+    <Check className="h-3.5 w-3.5 text-[var(--cf-accent,#075c66)]" strokeWidth={2.2} aria-hidden="true" />
+  ) : (
+    <Copy className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
   )
 }
 
@@ -102,7 +96,20 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
       aria-label="Probar componentes y monitor serial"
     >
       <div className="cf-insp-try-head">
-        <span className="cf-insp-try-title">Probar componentes</span>
+        <span className="cf-insp-try-title inline-flex items-center gap-2">
+          <span>Probar componentes</span>
+          {isSimRunning && (
+            <motion.span
+              aria-label="Simulación en ejecución"
+              className="inline-flex items-center gap-1 rounded-full bg-[var(--cf-success-bg,#e7f6f0)] px-2 py-0.5 text-[10px] font-bold tracking-normal text-[var(--cf-success-ink,#065f46)]"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+            >
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--cf-success,#10b981)]" />
+              <span>EN VIVO</span>
+            </motion.span>
+          )}
+        </span>
         <div className="cf-insp-try-actions">
           <button
             type="button"
@@ -111,7 +118,7 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
             title={isExpanded ? 'Restaurar' : 'Expandir'}
             onClick={onToggleExpand}
           >
-            <ExpandIcon />
+            <ExpandIcon expanded={isExpanded} />
           </button>
           <button
             type="button"
@@ -130,7 +137,7 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
               }
             }}
           >
-            ✓
+            <CheckCheck className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -152,7 +159,7 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
               )
             }}
           >
-            ⇪
+            <Upload className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -166,7 +173,7 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
           {onToggleSim && (
             <button
               type="button"
-              className={`cf-play-orange${isSimRunning ? ' is-running' : ''}`}
+              className={`cf-play-orange inline-flex items-center justify-center${isSimRunning ? ' is-running' : ''}`}
               onClick={() => {
                 if (!isSimRunning && !code.trim()) {
                   const msg = 'Falta código para compilación. Escribe un sketch antes de ejecutar.'
@@ -181,7 +188,11 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
               aria-label={isSimRunning ? 'Detener programa' : 'Cargar y ejecutar en ESP32'}
               title={isSimRunning ? 'Detener (F5)' : 'Cargar código y ejecutar (F5)'}
             >
-              {isSimRunning ? '■' : '▶'}
+              {isSimRunning ? (
+                <Square className="h-3 w-3 fill-current" aria-hidden="true" />
+              ) : (
+                <Play className="h-3 w-3 fill-current translate-x-[0.5px]" aria-hidden="true" />
+              )}
             </button>
           )}
         </div>

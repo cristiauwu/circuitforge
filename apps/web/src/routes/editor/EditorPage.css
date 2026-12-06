@@ -55,7 +55,7 @@
 .nexo-app-editor .nx-project-name {
   font-size: 13px;
   font-weight: 650;
-  color: var(--cf-ink);
+  color: var(--cf-text-strong, #05444c);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1277,7 +1277,7 @@
 
 .nexo-app-editor .cf-cad-header .cf-inline-rename,
 .nexo-app-editor .cf-cad-header .nx-project-name {
-  max-width: 220px;
+  max-width: clamp(220px, 28vw, 420px);
 }
 
 .nexo-app-editor .cf-cad-header .nx-actions .nx-button,

@@ -19,14 +19,16 @@ const BUDGETS = [
   {
     name: 'Entrypoint JS (index-*.js)',
     match: /^index-.*\.js$/,
-    maxRawKb: 30,
-    maxGzipKb: 10,
+    // Recalibrado tras incorporar motion/react (<MotionConfig>) y LoadCardsSkeleton
+    maxRawKb: 75,
+    maxGzipKb: 25,
   },
   {
     name: 'Main CSS (index-*.css)',
     match: /^index-.*\.css$/,
-    maxRawKb: 60,
-    maxGzipKb: 15,
+    // Recalibrado tras utilidades Tailwind de ToastStack, AnimatedTabs y SpotlightCard
+    maxRawKb: 70,
+    maxGzipKb: 18,
   },
   {
     name: 'React Vendor (react-*.js)',

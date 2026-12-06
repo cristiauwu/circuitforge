@@ -1,3 +1,5 @@
+import { Cpu, FolderKanban, LogOut, User } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { logoutSession, useAuthStore } from '@/core/authClient'
@@ -43,52 +45,67 @@ export function EditorSettingsMenu({
 
   return (
     <>
-      {settingsOpen && (
-        <div className="cf-settings-menu" role="menu" aria-label="Menú de configuración">
-          <button
-            type="button"
-            role="menuitem"
-            className="cf-settings-item"
-            onClick={() => {
-              onCloseMenu()
-              onOpenAccount()
-            }}
+      <AnimatePresence>
+        {settingsOpen && (
+          <motion.div
+            className="cf-settings-menu"
+            role="menu"
+            aria-label="Menú de configuración"
+            style={{ transformOrigin: 'top right' }}
+            initial={{ opacity: 0, scale: 0.94, y: -4 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: -4 }}
+            transition={{ type: 'spring', stiffness: 460, damping: 30, mass: 0.6 }}
           >
-            Cuenta
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="cf-settings-item"
-            onClick={() => {
-              onCloseMenu()
-              navigate('/proyectos')
-            }}
-          >
-            Proyectos
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            className="cf-settings-item"
-            onClick={() => {
-              onCloseMenu()
-              navigate('/biblioteca')
-            }}
-          >
-            Biblioteca
-          </button>
-          <hr className="cf-settings-divider" />
-          <button
-            type="button"
-            role="menuitem"
-            className="cf-settings-item is-danger"
-            onClick={() => void handleLogout()}
-          >
-            Cerrar Sesión
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              role="menuitem"
+              className="cf-settings-item flex items-center gap-2.5"
+              onClick={() => {
+                onCloseMenu()
+                onOpenAccount()
+              }}
+            >
+              <User className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              <span>Cuenta</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="cf-settings-item flex items-center gap-2.5"
+              onClick={() => {
+                onCloseMenu()
+                navigate('/proyectos')
+              }}
+            >
+              <FolderKanban className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              <span>Proyectos</span>
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="cf-settings-item flex items-center gap-2.5"
+              onClick={() => {
+                onCloseMenu()
+                navigate('/biblioteca')
+              }}
+            >
+              <Cpu className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden="true" />
+              <span>Biblioteca</span>
+            </button>
+            <hr className="cf-settings-divider" />
+            <button
+              type="button"
+              role="menuitem"
+              className="cf-settings-item is-danger flex items-center gap-2.5"
+              onClick={() => void handleLogout()}
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0 opacity-85" aria-hidden="true" />
+              <span>Cerrar Sesión</span>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {accountOpen && (
         <div className="cf-account-backdrop">

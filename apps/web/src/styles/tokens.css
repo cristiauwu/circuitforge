@@ -40,9 +40,13 @@
   --cf-accent-wash: #e3f4f3;
   --cf-accent-wash-border: rgba(7, 92, 102, 0.22);
   --cf-accent-ocean: #55b5b7;
+  --cf-accent-signal: #0ea5a8;
   --cf-accent-sky: #a4dedc;
   --cf-accent-warm: #55b5b7;
+  --cf-sim-run: #ea580c;
   --cf-focus-ring: rgba(85, 181, 183, 0.32);
+  --cf-border-subtle: color-mix(in oklab, #174c54 12%, transparent);
+  --cf-border-interactive: color-mix(in oklab, #075c66 28%, transparent);
 
   /* ── Indicadores y Señal ─────────────────────────────────────────────── */
   --cf-signal: #55b5b7;

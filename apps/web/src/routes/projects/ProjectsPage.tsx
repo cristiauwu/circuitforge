@@ -1,6 +1,7 @@
 import { createEmptyProject } from '@circuitforge/netlist'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { SpotlightCard } from '@/components/ui/SpotlightCard'
 import {
   createProjectBundle,
   deleteProjectBundle,
@@ -296,47 +297,49 @@ export function ProjectsPage() {
                 const isEmpty = item.componentCount === 0
                 return (
                   <li key={item.id}>
-                    <SoftSurface className="cf-bento-card" style={{ height: '100%' }}>
-                      <CircuitThumbnail
-                        project={item.preview}
-                        label={`Circuito guardado: ${item.name}`}
-                      />
-                      <div className="cf-project-card__body">
-                        <div className="cf-project-card__top">
-                          <h3 className="cf-project-card__title" title={item.name}>
-                            {item.name}
-                          </h3>
-                          <span className="nx-badge">{isEmpty ? 'Vacío' : 'Guardado'}</span>
-                        </div>
-                        <p className="cf-project-card__meta">
-                          <span>{item.componentCount} piezas</span>
-                          <span>·</span>
-                          <span>{item.wireCount} cables</span>
-                          <span>·</span>
-                          <span>{item.netCount} redes</span>
-                        </p>
-                        <p className="cf-project-card__meta">
-                          <span>Modificado: {new Date(item.updatedAt).toLocaleString('es')}</span>
-                        </p>
-                      </div>
-                      <div className="cf-bento-card__foot">
-                        <SoftButton variant="primary" onClick={() => void handleOpenSaved(item.id)}>
-                          Abrir
-                        </SoftButton>
-                        <ProjectCardMenu
-                          label={`Más acciones para ${item.name}`}
-                          items={[
-                            { label: 'Duplicar', onClick: () => void handleDuplicateSaved(item.id) },
-                            { label: 'Exportar JSON', onClick: () => void handleExportSaved(item.id) },
-                            {
-                              label: 'Eliminar',
-                              danger: true,
-                              onClick: () => void handleDeleteSaved(item.id, item.name),
-                            },
-                          ]}
+                    <SpotlightCard className="h-full rounded-[20px]">
+                      <SoftSurface className="cf-bento-card" style={{ height: '100%' }}>
+                        <CircuitThumbnail
+                          project={item.preview}
+                          label={`Circuito guardado: ${item.name}`}
                         />
-                      </div>
-                    </SoftSurface>
+                        <div className="cf-project-card__body">
+                          <div className="cf-project-card__top">
+                            <h3 className="cf-project-card__title" title={item.name}>
+                              {item.name}
+                            </h3>
+                            <span className="nx-badge">{isEmpty ? 'Vacío' : 'Guardado'}</span>
+                          </div>
+                          <p className="cf-project-card__meta">
+                            <span>{item.componentCount} piezas</span>
+                            <span>·</span>
+                            <span>{item.wireCount} cables</span>
+                            <span>·</span>
+                            <span>{item.netCount} redes</span>
+                          </p>
+                          <p className="cf-project-card__meta">
+                            <span>Modificado: {new Date(item.updatedAt).toLocaleString('es')}</span>
+                          </p>
+                        </div>
+                        <div className="cf-bento-card__foot">
+                          <SoftButton variant="primary" onClick={() => void handleOpenSaved(item.id)}>
+                            Abrir
+                          </SoftButton>
+                          <ProjectCardMenu
+                            label={`Más acciones para ${item.name}`}
+                            items={[
+                              { label: 'Duplicar', onClick: () => void handleDuplicateSaved(item.id) },
+                              { label: 'Exportar JSON', onClick: () => void handleExportSaved(item.id) },
+                              {
+                                label: 'Eliminar',
+                                danger: true,
+                                onClick: () => void handleDeleteSaved(item.id, item.name),
+                              },
+                            ]}
+                          />
+                        </div>
+                      </SoftSurface>
+                    </SpotlightCard>
                   </li>
                 )
               })}
@@ -356,39 +359,41 @@ export function ProjectsPage() {
           <ul className="cf-bento-grid">
             {filteredTemplates.map((tpl) => (
               <li key={tpl.id}>
-                <SoftSurface className="cf-bento-card" style={{ height: '100%' }}>
-                  <CircuitThumbnail
-                    project={tpl.project}
-                    label={`Plantilla de circuito: ${tpl.name}`}
-                  />
-                  <div className="cf-project-card__body">
-                    <div className="cf-project-card__top">
-                      <span className="nx-badge">{tpl.badge}</span>
-                      <span className="cf-project-card__meta" style={{ margin: 0 }}>
-                        {tpl.difficulty}
-                      </span>
+                <SpotlightCard className="h-full rounded-[20px]">
+                  <SoftSurface className="cf-bento-card" style={{ height: '100%' }}>
+                    <CircuitThumbnail
+                      project={tpl.project}
+                      label={`Plantilla de circuito: ${tpl.name}`}
+                    />
+                    <div className="cf-project-card__body">
+                      <div className="cf-project-card__top">
+                        <span className="nx-badge">{tpl.badge}</span>
+                        <span className="cf-project-card__meta" style={{ margin: 0 }}>
+                          {tpl.difficulty}
+                        </span>
+                      </div>
+                      <h3 className="cf-project-card__title" title={tpl.name}>
+                        {tpl.name}
+                      </h3>
+                      <p className="cf-project-card__summary">{tpl.summary}</p>
+                      <p className="cf-project-card__meta">
+                        <span>{tpl.project.components.length} componentes</span>
+                        <span>·</span>
+                        <span>{(tpl.project.wires ?? []).length} cables</span>
+                        <span>·</span>
+                        <span>{tpl.project.nets.length} redes</span>
+                      </p>
                     </div>
-                    <h3 className="cf-project-card__title" title={tpl.name}>
-                      {tpl.name}
-                    </h3>
-                    <p className="cf-project-card__summary">{tpl.summary}</p>
-                    <p className="cf-project-card__meta">
-                      <span>{tpl.project.components.length} componentes</span>
-                      <span>·</span>
-                      <span>{(tpl.project.wires ?? []).length} cables</span>
-                      <span>·</span>
-                      <span>{tpl.project.nets.length} redes</span>
-                    </p>
-                  </div>
-                  <div className="cf-bento-card__foot">
-                    <SoftButton variant="primary" onClick={() => void handleLaunchTemplate(tpl.id)}>
-                      Usar plantilla
-                    </SoftButton>
-                    <Link className="cf-soft-btn cf-soft-btn--ghost" to={`/compartido/${tpl.id}`}>
-                      Ver ficha
-                    </Link>
-                  </div>
-                </SoftSurface>
+                    <div className="cf-bento-card__foot">
+                      <SoftButton variant="primary" onClick={() => void handleLaunchTemplate(tpl.id)}>
+                        Usar plantilla
+                      </SoftButton>
+                      <Link className="cf-soft-btn cf-soft-btn--ghost" to={`/compartido/${tpl.id}`}>
+                        Ver ficha
+                      </Link>
+                    </div>
+                  </SoftSurface>
+                </SpotlightCard>
               </li>
             ))}
           </ul>
