@@ -65,8 +65,8 @@ export function deriveWireSegments(project: Project, anchorsByType: AnchorsByTyp
   const components = new Map(project.components.map((component) => [component.id, component]))
   const locate = (endpoint: PinEndpoint) => endpointWorld(components, anchorsByType, endpoint)
   if (project.wires !== undefined) {
-    return [...project.wires]
-      .sort((a, b) => compareIds(a.id, b.id))
+    return project.wires
+      .toSorted((a, b) => compareIds(a.id, b.id))
       .flatMap((wire) => {
         const from = locate(wire.from)
         const to = locate(wire.to)
@@ -104,8 +104,8 @@ function legacyWireSegments(
 ): WireSegment[] {
   const result: WireSegment[] = []
   const compare = compareIds
-  for (const net of [...project.nets].sort((a, b) => compare(a.id, b.id))) {
-    const endpoints = [...net.pins].sort(
+  for (const net of project.nets.toSorted((a, b) => compare(a.id, b.id))) {
+    const endpoints = net.pins.toSorted(
       (a, b) => compare(a.componentId, b.componentId) || compare(a.pinId, b.pinId),
     )
     const seen = new Set<string>()

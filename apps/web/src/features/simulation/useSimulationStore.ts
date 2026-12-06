@@ -19,36 +19,36 @@ export interface TelemetryMetrics {
 const byStr = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
 export function computeElectricalFingerprint(project: Project): string {
-  const components = [...project.components]
-    .sort((a, b) => byStr(a.id, b.id))
+  const components = project.components
+    .toSorted((a, b) => byStr(a.id, b.id))
     .map((c) => ({
       id: c.id,
       typeId: c.typeId,
-      params: Object.entries(c.params).sort(([ka], [kb]) => byStr(ka, kb)),
-      pins: [...c.pins]
-        .sort((a, b) => byStr(a.pinId, b.pinId))
+      params: Object.entries(c.params).toSorted(([ka], [kb]) => byStr(ka, kb)),
+      pins: c.pins
+        .toSorted((a, b) => byStr(a.pinId, b.pinId))
         .map((p) => [p.pinId, p.type, p.netId]),
     }))
-  const wires = [...(project.wires ?? [])]
-    .sort((a, b) => byStr(a.id, b.id))
+  const wires = (project.wires ?? [])
+    .toSorted((a, b) => byStr(a.id, b.id))
     .map((w) => [w.id, w.from.componentId, w.from.pinId, w.to.componentId, w.to.pinId])
-  const nets = [...project.nets]
-    .sort((a, b) => byStr(a.id, b.id))
+  const nets = project.nets
+    .toSorted((a, b) => byStr(a.id, b.id))
     .map((n) => ({
       id: n.id,
-      pins: [...n.pins]
-        .sort((a, b) => byStr(a.componentId, b.componentId) || byStr(a.pinId, b.pinId))
+      pins: n.pins
+        .toSorted((a, b) => byStr(a.componentId, b.componentId) || byStr(a.pinId, b.pinId))
         .map((p) => `${p.componentId}.${p.pinId}`),
     }))
-  const mounts = [...(project.mounts ?? [])]
-    .sort((a, b) => byStr(a.componentId, b.componentId))
+  const mounts = (project.mounts ?? [])
+    .toSorted((a, b) => byStr(a.componentId, b.componentId))
     .map((m) => ({
       componentId: m.componentId,
       boardId: m.boardId,
       anchorContactId: m.anchorContactId,
       rotation: m.rotation,
-      contacts: [...m.contacts]
-        .sort((a, b) => byStr(a.pinId, b.pinId))
+      contacts: m.contacts
+        .toSorted((a, b) => byStr(a.pinId, b.pinId))
         .map((c) => `${c.pinId}->${c.contactId}`),
     }))
   return JSON.stringify({ components, wires, nets, mounts })

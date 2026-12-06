@@ -59,8 +59,8 @@ export function projectWireConnections(
 ): ProjectedWireConnection[] {
   if (project.wires !== undefined) return project.wires
   const connections: ProjectedWireConnection[] = []
-  for (const net of [...project.nets].sort((a, b) => compare(a.id, b.id))) {
-    const endpoints = [...net.pins].sort(
+  for (const net of project.nets.toSorted((a, b) => compare(a.id, b.id))) {
+    const endpoints = net.pins.toSorted(
       (a, b) => compare(a.componentId, b.componentId) || compare(a.pinId, b.pinId),
     )
     const unique = endpoints.filter(

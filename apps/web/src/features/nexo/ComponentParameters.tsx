@@ -78,7 +78,7 @@ function ParameterField({
             update(parsed)
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Enter') {
+            if (event.key === 'Enter' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
               event.preventDefault()
               event.currentTarget.blur()
             } else if (event.key === 'Escape') {

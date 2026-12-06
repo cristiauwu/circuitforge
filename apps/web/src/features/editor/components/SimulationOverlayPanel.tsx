@@ -281,7 +281,7 @@ const SimulationOverlayPanelComponent: React.FC<SimulationOverlayPanelProps> = (
   const components = useMemo(() => {
     const list = project?.components ?? []
     if (!selectedId) return list
-    return [...list].sort((a, b) => (a.id === selectedId ? -1 : b.id === selectedId ? 1 : 0))
+    return list.toSorted((a, b) => (a.id === selectedId ? -1 : b.id === selectedId ? 1 : 0))
   }, [project?.components, selectedId])
 
   if (!open) return null

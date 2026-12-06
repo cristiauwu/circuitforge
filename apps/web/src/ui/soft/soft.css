@@ -227,7 +227,7 @@
   .cf-soft-icon-btn,
   .cf-soft-toggle,
   .cf-soft-toggle__thumb {
-    transition: none !important;
-    transform: none !important;
+    transition: none;
+    transform: none;
   }
 }

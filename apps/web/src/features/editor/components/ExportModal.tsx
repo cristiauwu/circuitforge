@@ -1,8 +1,9 @@
 import type { Project } from '@circuitforge/netlist'
 import { exportBomCsv, exportSpiceNetlist } from '@circuitforge/solver'
 import type React from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { createProjectBundle } from '@/core/projectRepository'
+import { useDialogFocus } from '@/ui/useDialogFocus'
 
 export interface ExportModalProps {
   open: boolean
@@ -30,18 +31,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   notes,
 }) => {
   const [tab, setTab] = useState<'cir' | 'bom' | 'json'>('cir')
-
-  useEffect(() => {
-    if (!open) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [open, onClose])
+  const panelRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(open, panelRef, onClose)
 
   const previewText = useMemo(() => {
     if (!open) return ''
@@ -68,7 +59,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="cf-shortcuts-panel" style={{ width: 'min(720px, 94vw)' }}>
+      <div ref={panelRef} className="cf-shortcuts-panel" tabIndex={-1} style={{ width: 'min(720px, 94vw)' }}>
         <div className="cf-shortcuts-head">
           <h2>Exportar ingeniería ({project.name})</h2>
           <button type="button" className="nx-button" onClick={onClose}>

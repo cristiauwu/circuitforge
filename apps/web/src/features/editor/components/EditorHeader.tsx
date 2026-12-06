@@ -72,7 +72,10 @@ const ProjectTitleEditor: React.FC<{
         onChange={(e) => setDraftName(e.target.value)}
         onBlur={commitRename}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') commitRename()
+          if (e.key === 'Enter' && !e.nativeEvent.isComposing && e.keyCode !== 229) {
+            e.preventDefault()
+            commitRename()
+          }
           if (e.key === 'Escape') {
             setDraftName(projectName)
             setEditingName(false)

@@ -25,7 +25,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
     return () => {
       cancelled = true
     }
-  }, [location.pathname, location.search])
+  }, [])
 
   if (status === 'checking') {
     return (

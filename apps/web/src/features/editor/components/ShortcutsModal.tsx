@@ -1,4 +1,6 @@
 import type React from 'react'
+import { useRef } from 'react'
+import { useDialogFocus } from '@/ui/useDialogFocus'
 
 export interface ShortcutsModalProps {
   open: boolean
@@ -21,6 +23,9 @@ const SHORTCUTS = [
 ] as const
 
 export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose }) => {
+  const panelRef = useRef<HTMLDivElement>(null)
+  useDialogFocus(open, panelRef, onClose)
+
   if (!open) return null
 
   return (
@@ -33,7 +38,7 @@ export const ShortcutsModal: React.FC<ShortcutsModalProps> = ({ open, onClose })
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="cf-shortcuts-panel">
+      <div ref={panelRef} className="cf-shortcuts-panel" tabIndex={-1}>
         <div className="cf-shortcuts-head">
           <h2>Atajos de teclado CAD</h2>
           <button type="button" className="nx-button" onClick={onClose}>

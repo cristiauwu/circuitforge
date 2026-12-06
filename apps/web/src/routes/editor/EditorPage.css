@@ -326,17 +326,6 @@
   }
 }
 
-@media (max-width: 768px) {
-  .nexo-app-editor .nx-header {
-    padding: 8px 12px;
-    gap: 8px;
-  }
-
-  .nexo-app-editor .nx-header-divider {
-    display: none;
-  }
-}
-
 
 /* ── D1: Shell CAD de 4 zonas (Escritorio 1366/1080p/1440p) ─────────────────── */
 .nexo-app-editor .cf-cad-header {
@@ -957,21 +946,6 @@
   color: var(--cf-text-secondary);
 }
 
-@media (max-width: 900px) {
-  .cf-tool-rail,
-  .cf-cmdk-trigger,
-  .cf-status-hint {
-    display: none;
-  }
-
-  .nexo-app-editor .cf-cad-header {
-    height: auto;
-    flex-wrap: wrap;
-    padding: 8px 12px;
-  }
-}
-
-
 /* ── D2: Sonda en vivo, barra de cable seleccionado y tabla .op ────────────── */
 .cf-probe-hud {
   position: absolute;
@@ -1282,13 +1256,6 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 900px) {
-  .nexo-app-editor .nx-workspace {
-    display: block;
-  }
-}
-
-
 /* ── R1/R2: Precision Engineering Workbench, retícula 3D y ergonomía CAD ── */
 .nexo-app-editor .nx-mount {
   background-color: #edf1f2;
@@ -1319,10 +1286,10 @@
   border-radius: 8px;
 }
 
-.nexo-app-editor .cf-icon-btn {
+.nexo-app-editor .nx-button.cf-icon-btn {
   width: 30px;
   min-width: 30px;
-  padding: 0 !important;
+  padding: 0;
   justify-content: center;
 }
 

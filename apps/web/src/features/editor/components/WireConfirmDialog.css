@@ -107,14 +107,14 @@
   padding-top: 4px;
 }
 
-.cf-wire-dialog__confirm {
-  background: #b91c1c !important;
-  border-color: #b91c1c !important;
-  color: #ffffff !important;
+.cf-wire-dialog .cf-wire-dialog__confirm {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #ffffff;
   font-weight: 600;
 }
 
-.cf-wire-dialog__confirm:hover:not(:disabled) {
-  background: #991b1b !important;
-  border-color: #991b1b !important;
+.cf-wire-dialog .cf-wire-dialog__confirm:hover:not(:disabled) {
+  background: #991b1b;
+  border-color: #991b1b;
 }
