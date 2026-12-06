@@ -7,6 +7,7 @@ import {
   useSimulationStore,
 } from '@/features/simulation/useSimulationStore'
 import { CATALOG_INDEX } from '@/lib/fixtures/components'
+import { trapDialogTabKey } from '@/ui/useDialogFocus'
 import {
   IconErrorOctagon,
   IconLocateTarget,
@@ -74,20 +75,7 @@ function handleDialogKeyDown(
     onClose(true)
     return
   }
-  if (e.key !== 'Tab' || !panelEl) return
-  const focusables = panelEl.querySelectorAll<HTMLElement>(
-    'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-  )
-  const first = focusables[0]
-  const last = focusables[focusables.length - 1]
-  if (!first || !last) return
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault()
-    last.focus()
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault()
-    first.focus()
-  }
+  trapDialogTabKey(e, panelEl)
 }
 
 const SimulationComponentCard: React.FC<{

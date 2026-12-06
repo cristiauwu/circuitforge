@@ -5,6 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import { formatComponentName } from '@/features/nexo/spanishLabels'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
 import { ProgressRing } from '@/ui/soft/SoftPrimitives'
+import { trapDialogTabKey } from '@/ui/useDialogFocus'
 import {
   IconErrorOctagon,
   IconLocateTarget,
@@ -101,21 +102,7 @@ const ErcOverlayPanelComponent: React.FC<ErcOverlayPanelProps> = ({
       onClose(true)
       return
     }
-    if (e.key !== 'Tab' || !panelRef.current) return
-    const focusables = panelRef.current.querySelectorAll<HTMLElement>(
-      'button:not(:disabled), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-    )
-    if (focusables.length === 0) return
-    const first = focusables[0]
-    const last = focusables[focusables.length - 1]
-    if (!first || !last) return
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault()
-      last.focus()
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault()
-      first.focus()
-    }
+    trapDialogTabKey(e, panelRef.current)
   }
 
   return (

@@ -1,6 +1,7 @@
 import type { Project, Wire } from '@circuitforge/netlist'
 import { useEffect, useId, useRef } from 'react'
 import { formatComponentName, formatPinLabel } from '@/features/nexo/spanishLabels'
+import { useDialogFocus } from '@/ui/useDialogFocus'
 import './WireConfirmDialog.css'
 
 export interface WireConfirmDialogProps {
@@ -20,6 +21,9 @@ export function WireConfirmDialog({ wire, project, onCancel, onConfirm }: WireCo
   const descId = useId()
   const cancelRef = useRef<HTMLButtonElement | null>(null)
   const confirmRef = useRef<HTMLButtonElement | null>(null)
+
+  const dialogRef = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(Boolean(wire), dialogRef, onCancel)
 
   useEffect(() => {
     if (!wire) return
@@ -55,11 +59,13 @@ export function WireConfirmDialog({ wire, project, onCancel, onConfirm }: WireCo
   return (
     <div className="cf-wire-dialog-backdrop">
       <div
+        ref={dialogRef}
         className="cf-wire-dialog"
         role="alertdialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descId}
+        tabIndex={-1}
         onKeyDown={handleKeyDown}
       >
         <div className="cf-wire-dialog__header">

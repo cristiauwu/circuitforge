@@ -2,6 +2,7 @@ import { COMPONENT_DEFINITIONS } from '@circuitforge/netlist'
 import type React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { CIRCUIT_TEMPLATES } from '@/core/templates'
+import { useDialogFocus } from '@/ui/useDialogFocus'
 
 export interface CommandItem {
   id: string
@@ -62,6 +63,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
   const [query, setQuery] = useState('')
   const [activeIndex, setActiveIndex] = useState(0)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  useDialogFocus(open, panelRef, onClose)
 
   useEffect(() => {
     if (!open) return
@@ -254,7 +257,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="cf-cmdk-panel">
+      <div ref={panelRef} className="cf-cmdk-panel" tabIndex={-1}>
         <div className="cf-cmdk-input-wrap">
           <svg
             viewBox="0 0 20 20"

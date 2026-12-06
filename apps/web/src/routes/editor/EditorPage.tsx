@@ -12,7 +12,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 import { CIRCUIT_TEMPLATES, findCircuitTemplate, instantiateTemplateProject } from '@/core/templates'
 import { useAutoSaveProject } from '@/core/useAutoSaveProject'
-import { resolveShortcut, toKeyEventLike } from '@/features/editor/canvas/keyboardShortcuts'
+import { useEditorShortcuts } from './useEditorShortcuts'
 import { EditorCatalogDrawer } from '@/features/editor/components/EditorCatalogDrawer'
 import { EditorFloatingDock } from '@/features/editor/components/EditorFloatingDock'
 import { EditorHeader } from '@/features/editor/components/EditorHeader'
@@ -97,11 +97,6 @@ const WiringGuideOverlay = lazy(() =>
   })),
 )
 
-function isEditableTarget(target: EventTarget | null): boolean {
-  const el = target as HTMLElement | null
-  const tag = el?.tagName
-  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el?.isContentEditable)
-}
 
 export function EditorPage() {
   useAutoSaveProject()
@@ -396,178 +391,53 @@ export function EditorPage() {
     }
   }, [snapshot?.selectedId])
 
-  useEffect(() => {
-    const plainKeyHandlers: Record<string, () => void> = {
-      '1': () => setView('mount'),
-      '2': () => setView('code'),
-      '3': () => {
-        if (!canSplitWithAutoCollapse) return
-        if ((!canShowSplit(centerWidth) || centerWidth < 1050) && catalogOpen) setCatalogOpen(false)
-        setView('split')
-      },
-      '[': () => setCatalogOpen((prev) => !prev),
-      ']': () => setToolsOpen((prev) => !prev),
-      v: () => setActiveCadTool('select'),
-      w: () => setActiveCadTool('wire'),
-      p: () => setActiveCadTool('probe'),
-      a: () => setCatalogOpen(true),
-      f: () => sceneRef.current?.frameProject(),
-      '?': () => setShortcutsOpen((prev) => !prev),
+  const handleToggleSim = useCallback(() => {
+    useNexoSession.getState().continueWork()
+    setErcOpen(false)
+    setSimOpen(false)
+    const currentCode = useNexoSession.getState().code
+    if (!isSimRunning && !currentCode.trim()) {
+      setMessage('Falta código para compilación. Escribe un sketch en Probar componentes.')
+      return
     }
+    if (project) toggleSimulation(project, currentCode)
+  }, [isSimRunning, project, toggleSimulation])
 
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented) return
-      const mod = event.ctrlKey || event.metaKey
-      if (mod && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setCommandPaletteOpen((prev) => !prev)
-        return
-      }
-      if (event.key === 'F5') {
-        event.preventDefault()
-        handleToggleSim()
-        return
-      }
-      if (mod && event.key.toLowerCase() === 'j') {
-        event.preventDefault()
-        setDiagnosticsOpen((prev) => !prev)
-        return
-      }
-      if (mod && event.key === '\\') {
-        event.preventDefault()
-        setZenMode((prev) => !prev)
-        return
-      }
-      if (event.defaultPrevented || isEditableTarget(event.target)) return
-      if (event.key === 'Escape') {
-        event.preventDefault()
-        if (pendingWireDisconnectId) {
-          setPendingWireDisconnectId(null)
-          return
-        }
-        if (commandPaletteOpen) {
-          setCommandPaletteOpen(false)
-          return
-        }
-        if (exportModalOpen) {
-          setExportModalOpen(false)
-          return
-        }
-        if (shortcutsOpen) {
-          setShortcutsOpen(false)
-          return
-        }
-        if (ercOpen) {
-          setErcOpen(false)
-          return
-        }
-        if (simOpen) {
-          setSimOpen(false)
-          return
-        }
-        if (pendingPlacement) {
-          cancelPlacement()
-          setMessage('Colocación cancelada.')
-          return
-        }
-        if (snapshot?.wiring.pending) {
-          controllerRef.current?.cancel()
-          return
-        }
-        if (selectedWireId) {
-          setSelectedWireId(null)
-          return
-        }
-        controllerRef.current?.cancel()
-        return
-      }
-      if (!mod && !event.altKey && event.key.toLowerCase() === 'r' && pendingPlacement) {
-        event.preventDefault()
-        const nextRotation = ((pendingPlacement.rotation + 90) % 360) as Rotation
-        const preview = sceneRef.current?.setPlacementPreview(
-          pendingPlacement.typeId,
-          lastPointerRef.current?.x,
-          lastPointerRef.current?.y,
-          nextRotation,
-        )
-        setPendingPlacement((prev) =>
-          prev ? { ...prev, rotation: nextRotation, valid: preview?.valid ?? prev.valid } : null,
-        )
-        return
-      }
-      if (
-        !mod &&
-        !event.altKey &&
-        (event.key === 'Delete' || event.key === 'Backspace') &&
-        selectedWireId &&
-        !snapshot?.selectedId
-      ) {
-        event.preventDefault()
-        requestWireDisconnect(selectedWireId)
-        return
-      }
-      const plainHandler = !mod && !event.altKey ? plainKeyHandlers[event.key.toLowerCase()] : undefined
-      if (plainHandler) {
-        plainHandler()
-        return
-      }
-      const action = resolveShortcut(toKeyEventLike(event), {
-        hasSelection: Boolean(snapshot?.selectedId),
-      })
-      if (action.kind === 'none') return
-
-      useNexoSession.getState().continueWork()
-      switch (action.kind) {
-        case 'undo':
-          event.preventDefault()
-          controllerRef.current?.undo()
-          break
-        case 'redo':
-          event.preventDefault()
-          controllerRef.current?.redo()
-          break
-        case 'rotate':
-          event.preventDefault()
-          controllerRef.current?.rotate()
-          break
-        case 'delete':
-          event.preventDefault()
-          controllerRef.current?.remove()
-          break
-      }
-    }
-    const onBlur = () => {
-      controllerRef.current?.cancel()
-    }
-    const onPointerCancel = () => {
-      controllerRef.current?.cancel()
-    }
-    window.addEventListener('keydown', onKeyDown)
-    window.addEventListener('blur', onBlur)
-    window.addEventListener('pointercancel', onPointerCancel)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      window.removeEventListener('blur', onBlur)
-      window.removeEventListener('pointercancel', onPointerCancel)
-    }
-  }, [
-    snapshot?.selectedId,
-    snapshot?.wiring.pending,
+  useEditorShortcuts({
+    controllerRef,
+    sceneRef,
+    lastPointerRef,
+    snapshot,
     centerWidth,
-    setView,
-    toggleSimulation,
+    catalogOpen,
+    canSplitWithAutoCollapse,
     commandPaletteOpen,
     exportModalOpen,
     shortcutsOpen,
     ercOpen,
+    simOpen,
     pendingWireDisconnectId,
-    pendingPlacement,
-    cancelPlacement,
     selectedWireId,
+    pendingPlacement,
+    setView,
+    setCatalogOpen,
+    setToolsOpen,
+    setActiveCadTool,
+    setShortcutsOpen,
+    setCommandPaletteOpen,
+    setExportModalOpen,
+    setErcOpen,
+    setSimOpen,
+    setDiagnosticsOpen,
+    setZenMode,
+    setPendingWireDisconnectId,
+    setSelectedWireId,
+    setPendingPlacement,
+    setMessage,
+    handleToggleSim,
+    cancelPlacement,
     requestWireDisconnect,
-    canSplitWithAutoCollapse,
-    catalogOpen,
-  ])
+  })
 
   const actions: ProjectSceneActions = useMemo(
     () => ({
@@ -603,18 +473,6 @@ export function EditorPage() {
   const onSceneReady = useCallback((api: SceneAPI | null) => {
     sceneRef.current = api
   }, [])
-
-  const handleToggleSim = useCallback(() => {
-    useNexoSession.getState().continueWork()
-    setErcOpen(false)
-    setSimOpen(false)
-    const currentCode = useNexoSession.getState().code
-    if (!isSimRunning && !currentCode.trim()) {
-      setMessage('Falta código para compilación. Escribe un sketch en Probar componentes.')
-      return
-    }
-    if (project) toggleSimulation(project, currentCode)
-  }, [isSimRunning, project, toggleSimulation])
 
   return (
     <div className={`nexo-app nexo-app-editor${zenMode ? ' is-zen' : ''}`} data-theme="light">
