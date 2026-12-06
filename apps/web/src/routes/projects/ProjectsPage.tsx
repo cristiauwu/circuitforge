@@ -1,4 +1,5 @@
 import { createEmptyProject } from '@circuitforge/netlist'
+import { motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { SpotlightCard } from '@/components/ui/SpotlightCard'
@@ -356,7 +357,12 @@ export function ProjectsPage() {
           <p className="nx-muted" style={{ marginTop: '4px' }}>
             Circuitos completos validados con reglas ERC y listos para simular en 1 clic.
           </p>
-          <ul className="cf-bento-grid">
+          <motion.ul
+            className="cf-bento-grid"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          >
             {filteredTemplates.map((tpl) => (
               <li key={tpl.id}>
                 <SpotlightCard className="h-full rounded-[20px]">
@@ -396,7 +402,7 @@ export function ProjectsPage() {
                 </SpotlightCard>
               </li>
             ))}
-          </ul>
+          </motion.ul>
         </section>
       )}
     </div>

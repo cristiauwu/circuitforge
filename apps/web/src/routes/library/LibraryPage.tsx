@@ -6,6 +6,7 @@ import {
   COMPONENT_DEFINITIONS,
   COMPONENT_INDEX,
 } from '@circuitforge/netlist'
+import { motion } from 'motion/react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { SpotlightCard } from '@/components/ui/SpotlightCard'
@@ -143,7 +144,12 @@ export function LibraryPage() {
             <p className="nx-muted" role="status" style={{ marginBottom: '10px' }}>
               {visible.length} {visible.length === 1 ? 'resultado' : 'resultados'}
             </p>
-            <ul className="cf-library-grid">
+            <motion.ul
+              className="cf-library-grid"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            >
               {visible.map((component) => {
                 const isSelected = activeItem?.typeId === component.typeId
                 return (
@@ -172,7 +178,7 @@ export function LibraryPage() {
                   </li>
                 )
               })}
-            </ul>
+            </motion.ul>
           </section>
 
           {activeItem && (

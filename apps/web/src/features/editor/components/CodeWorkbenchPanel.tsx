@@ -92,7 +92,7 @@ const CodeWorkbenchPanelComponent: FC<CodeWorkbenchPanelProps> = ({
 
   return (
     <section
-      className={`cf-insp-try${isExpanded ? ' is-expanded' : ''}${isCollapsed ? ' is-collapsed' : ''}`}
+      className={`cf-insp-try${isExpanded ? ' is-expanded' : ''}${isCollapsed ? ' is-collapsed' : ''}${isSimRunning ? ' is-sim-running' : ''}`}
       aria-label="Probar componentes y monitor serial"
     >
       <div className="cf-insp-try-head">

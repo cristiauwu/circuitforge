@@ -1,4 +1,5 @@
 import type React from 'react'
+import { NumberTicker } from '@/components/ui/NumberTicker'
 import { useSimulationStore } from '@/features/simulation/useSimulationStore'
 import type { CadTool } from './EditorToolRail'
 
@@ -48,13 +49,24 @@ export const EditorStatusBar: React.FC<EditorStatusBarProps> = ({
           {simError ? 'Error MNA' : isRunning ? 'DC ON' : simResult ? 'Pausa' : 'Detenida'}
         </span>
         <span className="cf-status-metric">
-          <strong>V</strong> {(showLiveMetrics ? metrics.mainVoltage : 0).toFixed(2)} V
+          <strong>V</strong>{' '}
+          <NumberTicker value={showLiveMetrics ? metrics.mainVoltage : 0} decimals={2} suffix=" V" />
         </span>
         <span className="cf-status-metric">
-          <strong>I</strong> {(showLiveMetrics ? metrics.totalCurrentA * 1000 : 0).toFixed(2)} mA
+          <strong>I</strong>{' '}
+          <NumberTicker
+            value={showLiveMetrics ? metrics.totalCurrentA * 1000 : 0}
+            decimals={2}
+            suffix=" mA"
+          />
         </span>
         <span className="cf-status-metric">
-          <strong>P</strong> {(showLiveMetrics ? metrics.totalPowerW * 1000 : 0).toFixed(2)} mW
+          <strong>P</strong>{' '}
+          <NumberTicker
+            value={showLiveMetrics ? metrics.totalPowerW * 1000 : 0}
+            decimals={2}
+            suffix=" mW"
+          />
         </span>
         <button
           type="button"

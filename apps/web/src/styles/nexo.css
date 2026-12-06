@@ -16,10 +16,20 @@ body,
   width: 100%;
 }
 body {
-  font-family: Manrope, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--cf-font-ui, "Inter", system-ui, -apple-system, sans-serif);
   background: var(--cf-bg, #edf1f2);
   color: var(--cf-text, #174c54);
   -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+.nx-section-title,
+.nx-logo,
+.cf-project-card__title,
+.cf-insp-title {
+  font-family: var(--cf-font-display, "Space Grotesk", "Inter", sans-serif);
+  letter-spacing: -0.02em;
 }
 button,
 input,

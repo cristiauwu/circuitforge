@@ -95,9 +95,10 @@
   --cf-shadow-dock: 1px 3px 8px rgba(155, 169, 175, 0.16), 6px 8px 20px rgba(155, 169, 175, 0.24), -6px -6px 16px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --cf-shadow-tray: 2px 4px 12px rgba(155, 169, 175, 0.18), 9px 12px 28px rgba(155, 169, 175, 0.25), -8px -8px 20px rgba(255, 255, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.95);
 
-  /* ── Tipografía (Sistema iOS) ─────────────────────────────────────────── */
-  --cf-font-ui: "Manrope", system-ui, -apple-system, sans-serif;
-  --cf-font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  /* ── Tipografía de Ingeniería (Space Grotesk + Inter + JetBrains Mono) ──── */
+  --cf-font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --cf-font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+  --cf-font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
   --cf-text-2xs: 0.6875rem;
   --cf-text-xs: 0.75rem;

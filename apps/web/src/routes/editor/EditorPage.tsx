@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { DynamicStatusIsland } from '@/components/ui/DynamicStatusIsland'
 import { createToastItem, type ToastItem, ToastStack } from '@/components/ui/ToastStack'
 import { CIRCUIT_TEMPLATES, findCircuitTemplate, instantiateTemplateProject } from '@/core/templates'
 import { useAutoSaveProject } from '@/core/useAutoSaveProject'
@@ -726,24 +727,12 @@ export function EditorPage() {
               }}
             >
               <div className="nx-mount-hud-top">
-                <div
-                  className="nx-feature-chip"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.92)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    color: '#0f172a',
-                    border: '1px solid rgba(0, 0, 0, 0.06)',
-                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.04)',
-                  }}
-                >
-                  <span className="nx-hud-badge-dot" />
-                  <span>
-                    {(project?.components.length ?? 0) === 0
-                      ? 'Lienzo 3D listo · Añade componentes o pulsa Ctrl+K'
-                      : `${project?.components.length ?? 0} piezas · ${wires.length} cables · Snap magnético`}
-                  </span>
-                </div>
+                <DynamicStatusIsland
+                  isSimRunning={isSimRunning}
+                  pieceCount={project?.components.length ?? 0}
+                  wireCount={wires.length}
+                  latestToast={toasts[toasts.length - 1]}
+                />
 
                 <span className="nx-hud-badge">
                   <span>PBR 60 FPS</span>
